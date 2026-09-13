@@ -1,0 +1,47 @@
+{
+  "name": "miownspace",
+  "version": "0.1.0",
+  "description": "Private browser shell hosting the notebook app",
+  "author": "Sandivitor",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --enable-logging",
+    "dist": "electron-builder"
+  },
+  "dependencies": {
+    "express": "^4.22.2",
+    "zod": "^4.5.4",
+    "remotion": "^4.0.0",
+    "@remotion/bundler": "^4.0.0",
+    "@remotion/renderer": "^4.0.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "devDependencies": {
+    "electron": "^41.0.1",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.sandivitor.miownspace",
+    "productName": "Miownspace",
+    "icon": "assets/icon.ico",
+    "copyright": "© 2026 Sandivitor",
+    "win": {
+      "publisherName": "Sandivitor"
+    },
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "main/**/*",
+      "preload/**/*",
+      "server/**/*",
+      "renderer/**/*",
+      "scripts/**/*",
+      "assets/**/*",
+      "package.json"
+    ]
+  }
+}

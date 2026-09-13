@@ -1,0 +1,45 @@
+{
+  "updated": "2026-09-13",
+  "apps": [
+    {
+      "id": "notebook",
+      "name": "My Notebook",
+      "desc": "Sources, notes & grounded AI \u00b7 generated media",
+      "url": "http://127.0.0.1:4380",
+      "scope": "local",
+      "accent": "#8b7cff"
+    },
+    {
+      "id": "beehive",
+      "name": "BEEHIVE",
+      "desc": "Trading platform \u00b7 Queen Hive OS",
+      "url": "http://127.0.0.1:3001",
+      "scope": "local",
+      "accent": "#ffb020"
+    },
+    {
+      "id": "trust",
+      "name": "Sandivitor Trust",
+      "desc": "Trustee record \u00b7 Talita AI co-trustee",
+      "url": "http://127.0.0.1:4390",
+      "scope": "local",
+      "accent": "#3ddcc7"
+    },
+    {
+      "id": "cloud",
+      "name": "miowncloud",
+      "desc": "Plugin-composition cloud",
+      "url": "http://127.0.0.1:4300",
+      "scope": "local",
+      "accent": "#79b8ff"
+    },
+    {
+      "id": "harness",
+      "name": "DeepSeek Harness",
+      "desc": "Agent harness \u00b7 token-fenced local UI",
+      "url": "http://127.0.0.1:3080",
+      "scope": "local",
+      "accent": "#5affc0"
+    }
+  ]
+}

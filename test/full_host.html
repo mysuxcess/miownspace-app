@@ -1,0 +1,20 @@
+<!doctype html><meta charset=utf-8><body style="margin:0">
+<webview id=wv style="width:100%;height:100%"
+ src="file:///C:/Users/Administrator/.gemini/antigravity/scratch/my-own-space/src/pages/notebook.html"
+ partition="persist:notebook"
+ preload="C:\\Users\\Administrator\\.gemini\\antigravity\\scratch\\my-own-space\\src\\preload\\nb-preload.js"
+ allowpopups></webview>
+<script>
+ const wv=document.getElementById('wv');
+ wv.addEventListener('console-message',e=>{const m=(e.message||''); if(!/Security Warning/i.test(m)) console.log('EV|guest|'+m);});
+ wv.addEventListener('did-fail-load',e=>console.log('EV|fail|'+e.errorCode+' '+e.errorDescription));
+ wv.addEventListener('did-finish-load',()=>{ setTimeout(async()=>{
+   try {
+     const add = await wv.executeJavaScript(`(async()=>{const a=document.getElementById('nb-src-paste');a.value='full test source about satellites';document.getElementById('nb-src-add').click();await new Promise(r=>setTimeout(r,600));return JSON.stringify({rows:document.querySelectorAll('#nb-sources .nb-source').length,status:document.getElementById('nb-src-status').textContent,used:document.getElementById('nb-src-used').textContent});})()`);
+     console.log('EV|add|'+add);
+     const ask = await wv.executeJavaScript(`(async()=>{document.getElementById('nb-question').value='ask anything';document.getElementById('nb-send').click();await new Promise(r=>setTimeout(r,900));const m=Array.from(document.querySelectorAll('.nb-msg .ai-body')).map(e=>e.textContent);return JSON.stringify({msgs:m.length,first:(m[0]||'').slice(0,60)});})()`);
+     console.log('EV|ask|'+ask);
+   } catch(e){ console.log('EV|ERR|'+e); }
+   console.log('EV|DONE|');
+ },2200);});
+</script>

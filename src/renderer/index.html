@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>miownspace</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- App Frame Container. Two columns: the vertical app rail, then the browser
+       shell (tab strip -> URL row -> bookmarks row -> page). -->
+  <div class="browser-app">
+
+    <!-- ==================== LEFT APP RAIL ==================== -->
+    <!-- Mirrors the reference layout: the browser's own mark on top, the app
+         icons next, utility controls pinned to the bottom. -->
+    <aside class="app-rail">
+      <div class="rail-brand" title="miownspace">
+        <img src="../../assets/icon-64.png" alt="miownspace" draggable="false">
+      </div>
+
+      <div class="rail-group">
+        <!-- mispace4frends Quick Button -->
+        <button class="tool-btn friends-btn" id="btnToolbarFriends" title="mispace4frends (Friends & Invites)">
+          <span class="tool-icon">👥</span>
+          <span class="tool-btn-label">mispace4frends</span>
+        </button>
+
+        <!-- My Notebook Quick Button -->
+        <button class="tool-btn notebook-btn" id="btnToolbarNotebook" title="My Notebook (sources, notes & grounded AI)">
+          <span class="tool-icon">📓</span>
+          <span class="tool-btn-label">Notebook</span>
+        </button>
+
+        <button class="tool-btn beehive-btn" id="btnToolbarBeehive" title="BEEHIVE (trading platform · Queen Hive OS)">
+          <span class="tool-icon">🐝</span>
+          <span class="tool-btn-label">Beehive</span>
+        </button>
+
+        <button class="tool-btn harness-btn" id="btnToolbarHarness" title="DeepSeek Harness (dsh · coding agent)">
+          <span class="tool-icon">🐋</span>
+          <span class="tool-btn-label">Harness</span>
+        </button>
+
+        <button class="tool-btn trust-btn" id="btnToolbarTrust" title="Sandivitor Trust (trustee record · Talita AI co-trustee)">
+          <span class="tool-icon">🏛️</span>
+          <span class="tool-btn-label">Trust</span>
+        </button>
+
+        <button class="tool-btn cloud-btn" id="btnToolbarCloud" title="miowncloud (private cloud · modular features)">
+          <span class="tool-icon">☁️</span>
+          <span class="tool-btn-label">miowncloud</span>
+        </button>
+      </div>
+
+      <div class="rail-spacer"></div>
+
+      <div class="rail-group rail-bottom">
+        <!-- Screen Sharing Button -->
+        <button class="tool-btn screen-btn" id="btnShareScreen" title="Share Screen or App Window">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+          <span class="tool-btn-label">Share Screen</span>
+        </button>
+
+        <!-- Privacy Shield Indicator Button -->
+        <button class="tool-btn shield-btn" id="btnShield" title="Privacy Shield Status">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          <span class="shield-badge" id="shieldBlockedCount">0</span>
+          <span class="tool-btn-label">Shield</span>
+        </button>
+
+        <!-- Encrypted Vault Button -->
+        <button class="tool-btn vault-btn" id="btnVault" title="Encrypted Vault">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span class="tool-btn-label">Vault</span>
+        </button>
+
+        <!-- Emergency Panic Button -->
+        <button class="tool-btn panic-btn" id="btnPanic" title="Instant Panic Wipe (Ctrl+Shift+W)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+          <span class="tool-btn-label">Panic</span>
+        </button>
+
+        <!-- Settings Button -->
+        <button class="tool-btn" id="btnSettings" title="Browser Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span class="tool-btn-label">Settings</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==================== BROWSER SHELL ==================== -->
+    <div class="browser-shell">
+
+      <!-- Top Chrome / Custom Titlebar & Tab Strip -->
+      <header class="browser-header">
+        <!-- Drag Area (the whole strip is draggable; interactive bits opt out) -->
+        <div class="window-drag-region"></div>
+
+        <!-- Tab Strip -->
+        <div class="tabs-container" id="tabsContainer">
+          <!-- Dynamic tabs will be inserted here -->
+        </div>
+
+        <!-- New Tab Button -->
+        <button class="new-tab-btn" id="newTabBtn" title="New Tab — Speed Dial (Ctrl+T)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+
+        <!-- Window Controls (Minimize, Maximize, Close) -->
+        <div class="window-controls">
+          <button class="win-btn win-minimize" id="btnMinimize" title="Minimize">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+          <button class="win-btn win-maximize" id="btnMaximize" title="Maximize">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="5" y="5" width="14" height="14" rx="2" ry="2"></rect>
+            </svg>
+          </button>
+          <button class="win-btn win-close" id="btnClose" title="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Navigation & Security Toolbar -->
+      <nav class="navigation-bar">
+        <div class="nav-controls">
+          <button class="nav-btn" id="btnBack" title="Back (Alt+Left)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <button class="nav-btn" id="btnForward" title="Forward (Alt+Right)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+          <button class="nav-btn" id="btnReload" title="Reload (Ctrl+R)">
+            <svg id="reloadIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+          </button>
+          <button class="nav-btn" id="btnHome" title="Start Page — Speed Dial (Alt+Home)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+              <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Omni URL & Search Input -->
+        <div class="omni-bar-wrap">
+          <div class="security-badge" id="securityBadge" title="Connection Security">
+            <svg id="lockIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+          <input
+            type="text"
+            id="urlInput"
+            placeholder="Search privately or enter URL..."
+            spellcheck="false"
+            autocomplete="off"
+          />
+          <button class="copy-url-btn" id="btnCopyUrl" title="Copy clean link (strips trackers)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Bookmarks Bar — populated from the encrypted vault while unlocked -->
+      <div class="bookmarks-bar" id="bookmarksBar"></div>
+
+      <!-- Loading Bar -->
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+
+      <!-- Webviews Container -->
+      <main class="webviews-container" id="webviewsContainer">
+        <!-- Dynamic webviews appended here -->
+      </main>
+    </div>
+
+    <!-- ==================== POPUPS & MODALS ==================== -->
+
+    <!-- Privacy Shield Popover HUD -->
+    <div class="shield-popover" id="shieldPopover">
+      <div class="popover-header">
+        <div class="popover-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" width="18" height="18">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          <span>Privacy Shield HUD</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="shieldToggleInput" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="popover-body">
+        <div class="popover-stat-row">
+          <span>Blocked on this tab:</span>
+          <strong id="tabBlockedCount" class="highlight-emerald">0</strong>
+        </div>
+        <div class="popover-stat-row">
+          <span>Total Session Blocked:</span>
+          <strong id="totalBlockedCount" class="highlight-violet">0</strong>
+        </div>
+        <div class="popover-features">
+          <div class="popover-feature-item">✓ Ad & Analytics Blocked</div>
+          <div class="popover-feature-item">✓ Referrer Trimming Active</div>
+          <div class="popover-feature-item">✓ WebRTC IP Leaks Shielded</div>
+          <div class="popover-feature-item">✓ Do Not Track / Sec-GPC Sent</div>
+        </div>
+        <button class="clear-data-btn" id="btnClearSiteData">Clear Active Session Cookies</button>
+      </div>
+    </div>
+
+    <!-- Encrypted Vault Modal -->
+    <div class="modal-backdrop" id="vaultModal">
+      <div class="modal-card vault-modal-card">
+        <div class="modal-header">
+          <div class="modal-title">
+            <span class="vault-modal-icon">🔐</span>
+            <h3>Encrypted Private Vault</h3>
+          </div>
+          <button class="modal-close-btn" id="btnCloseVault">✕</button>
+        </div>
+
+        <!-- Lock Screen (PIN Required) -->
+        <div class="vault-view" id="vaultLockView">
+          <p class="vault-description">Enter your Master Passcode to unlock your encrypted bookmarks and notes. Protected with AES-256-GCM.</p>
+          <div class="pin-input-group">
+            <input type="password" id="vaultPasscode" placeholder="Master Passcode / PIN" autofocus autocomplete="off">
+            <button class="primary-btn" id="btnUnlockVault">Unlock Vault</button>
+          </div>
+          <p class="vault-error" id="vaultUnlockError"></p>
+        </div>
+
+        <!-- Unlocked View -->
+        <div class="vault-view hidden" id="vaultUnlockedView">
+          <div class="vault-tabs">
+            <button class="vault-tab-btn active" data-vtab="notes">Encrypted Notes</button>
+            <button class="vault-tab-btn" data-vtab="bookmarks">Private Bookmarks</button>
+          </div>
+
+          <!-- Notes Section -->
+          <div class="vault-tab-content" id="vtabNotes">
+            <textarea id="vaultNotesArea" placeholder="Write confidential notes, private recovery keys, or secret memos..."></textarea>
+            <div class="vault-footer-actions">
+              <button class="secondary-btn" id="btnLockVault">Lock Vault</button>
+              <button class="primary-btn" id="btnSaveVaultNotes">Save Encrypted</button>
+            </div>
+          </div>
+
+          <!-- Bookmarks Section -->
+          <div class="vault-tab-content hidden" id="vtabBookmarks">
+            <div class="add-bookmark-form">
+              <input type="text" id="bmTitle" placeholder="Title (e.g. Secret Service)">
+              <input type="text" id="bmUrl" placeholder="https://...">
+              <button class="primary-btn" id="btnAddBookmark">Add</button>
+            </div>
+            <div class="bookmarks-list" id="bookmarksList">
+              <!-- Bookmarks dynamically rendered here -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-backdrop" id="settingsModal">
+      <div class="modal-card settings-modal-card">
+        <div class="modal-header">
+          <div class="modal-title">
+            <span class="settings-modal-icon">⚙️</span>
+            <h3>Settings & Sanctuary Controls</h3>
+          </div>
+          <button class="modal-close-btn" id="btnCloseSettings">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="setting-item">
+            <div class="setting-text">
+              <span class="setting-label">Default Privacy Search Engine</span>
+              <span class="setting-sub">Choose where your address bar searches route</span>
+            </div>
+            <select id="settingSearchEngine" class="custom-select">
+              <option value="duckduckgo">DuckDuckGo</option>
+              <option value="brave">Brave Search</option>
+              <option value="startpage">Startpage</option>
+              <option value="searxng">SearXNG</option>
+            </select>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-text">
+              <span class="setting-label">Ephemeral RAM-Only Sessions</span>
+              <span class="setting-sub">Keep all cache and storage in RAM (wipes when closed)</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="settingEphemeral" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-text">
+              <span class="setting-label">Privacy Shield Interceptor</span>
+              <span class="setting-sub">Block ad networks, trackers, and telemetry scripts</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="settingShieldActive" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item danger-zone">
+            <div class="setting-text">
+              <span class="setting-label">Purge All Browsing Cache</span>
+              <span class="setting-sub">Flush cookies, cache, and active session tokens immediately</span>
+            </div>
+            <button class="danger-btn" id="btnPurgeAll">Purge Cache Now</button>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <span class="about-tag">miownspace v1.2.0 • mispace4frends • Dev Dock</span>
+          <button class="primary-btn" id="btnSaveSettings">Save & Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen Share Picker Modal -->
+    <div class="modal-backdrop" id="screenShareModal">
+      <div class="modal-card screen-modal-card">
+        <div class="modal-header">
+          <div class="modal-title">
+            <span>🖥️</span>
+            <h3>Share Screen or Window</h3>
+          </div>
+          <button class="modal-close-btn" id="btnCloseScreenShare">✕</button>
+        </div>
+        <div class="modal-body">
+          <p class="vault-description">Select an entire screen or application window to preview, share, or broadcast into your private peer rooms.</p>
+          <div class="screen-tabs">
+            <button class="screen-tab-btn active" data-stype="all">All Sources</button>
+            <button class="screen-tab-btn" data-stype="screen">Entire Screen</button>
+            <button class="screen-tab-btn" data-stype="window">App Windows</button>
+          </div>
+          <div class="sources-grid" id="sourcesGrid">
+            <!-- Populated dynamically with live desktopCapturer thumbnails -->
+          </div>
+        </div>
+        <div class="modal-footer">
+          <span class="about-tag">Hardware accelerated screen capture • Zero logs</span>
+          <button class="secondary-btn" id="btnCancelScreenShare">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panic Wipe Flash Indicator -->
+    <div class="panic-flash-screen" id="panicFlash">
+      <div class="panic-alert-box">
+        <div class="panic-flame-icon">🔥</div>
+        <h2>SANCTUARY PURGED</h2>
+        <p>Active tabs closed. Memory cache, cookies, and clipboard wiped.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="browser.js"></script>
+</body>
+</html>

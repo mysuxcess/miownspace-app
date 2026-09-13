@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mibook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cyan:#22D3EE; --violet:#A78BFA; --magenta:#F43397; --gold:#FBBF24;
+    --green:#34D399; --orange:#FB923C; --teal:#2DD4BF; --indigo:#818CF8;
+    --bg1:#1B0F3E; --bg2:#071A3D;
+    --text-primary:#f5f6ff; --text-dim:rgba(255,255,255,0.65);
+    --panel-border: rgba(255,255,255,0.16);
+
+    --addsource-glow: var(--cyan);
+    --scriptwriter-glow: var(--violet);
+    --video-glow: var(--magenta);
+    --audio-glow: var(--gold);
+    --mindmap-glow: var(--green);
+    --launchpad-glow: var(--indigo);
+
+    --status-good: #34D399; --status-pending: #FBBF24;
+
+    /* Flat-top, pointed-sides hex */
+    --hex: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+    --orbit-radius: 195px;
+    --hex-half-h: 74px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  .hexshape { clip-path: var(--hex); }
+
+  body {
+    min-height: 100vh; background: linear-gradient(160deg, var(--bg1), var(--bg2));
+    color: var(--text-primary); font-family: 'Sora', sans-serif; position: relative; overflow-x: hidden;
+  }
+
+  .backdrop { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+    background:
+      radial-gradient(circle at 22% 20%, rgba(244,51,151,0.30), transparent 45%),
+      radial-gradient(circle at 80% 15%, rgba(34,211,238,0.26), transparent 45%),
+      radial-gradient(circle at 50% 90%, rgba(167,139,250,0.26), transparent 50%),
+      radial-gradient(circle at 85% 75%, rgba(251,191,36,0.18), transparent 45%);
+  }
+  .rays { position: absolute; top: 50%; left: 50%; border-radius: 50%; }
+  .rays.a { width: 1500px; height: 1500px; margin: -750px 0 0 -750px;
+    background: repeating-conic-gradient(from 0deg, rgba(34,211,238,0.14) 0deg 2deg, transparent 2deg 13deg);
+    animation: spin 50s linear infinite; }
+  .rays.b { width: 1150px; height: 1150px; margin: -575px 0 0 -575px;
+    background: repeating-conic-gradient(from 0deg, rgba(244,51,151,0.12) 0deg 1.6deg, transparent 1.6deg 10deg);
+    animation: spin 64s linear infinite reverse; }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  .app { position: relative; z-index: 1; max-width: 1360px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  header { text-align: center; margin-bottom: 2px; }
+  h1 { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 2rem; letter-spacing: 0.04em;
+    text-shadow: 0 3px 16px rgba(0,0,0,0.4); }
+  header p { margin: 6px 0 0; color: var(--text-dim); font-size: 0.85rem; font-style: italic; }
+  #bridge-check { font-size: 0.75rem; margin: 8px 0; text-align: center; letter-spacing: 0.05em; }
+  .ok { color: var(--status-good); } .fail { color: #ff6b6b; }
+
+  @keyframes borderSpin { from { filter: blur(2px) hue-rotate(0deg); } to { filter: blur(2px) hue-rotate(360deg); } }
+  @keyframes idleFloat {
+    0%, 100% { transform: rotateX(6deg) rotateY(-6deg) translateY(0); }
+    50%      { transform: rotateX(-4deg) rotateY(6deg) translateY(-8px); }
+  }
+  @keyframes corePulseGlow { 0%, 100% { opacity: 0.65; transform: scale(0.97); } 50% { opacity: 1; transform: scale(1.05); } }
+  @keyframes ringSpin { from { transform: translateZ(-60px) rotate(0deg); } to { transform: translateZ(-60px) rotate(360deg); } }
+  @keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+  @keyframes edgePulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+  @keyframes flowMove { to { stroke-dashoffset: -28; } }
+
+  .hub-row { display: flex; align-items: center; justify-content: center; gap: 30px; flex-wrap: wrap; margin: 26px 0 40px;
+    transition: opacity 0.25s ease; }
+  .hub-row.hidden { display: none; }
+
+  .back-btn {
+    display: none; align-items: center; gap: 8px; margin: 0 auto 20px; width: fit-content;
+    font-family: 'Orbitron', sans-serif; font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: #fff; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.4);
+    padding: 10px 18px; border-radius: 10px; cursor: pointer; backdrop-filter: blur(4px);
+  }
+  .back-btn:hover { background: rgba(255,255,255,0.22); }
+  .back-btn.visible { display: flex; }
+
+  @keyframes pageIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+  .side-rail { display: flex; flex-direction: column; gap: 10px; min-width: 180px; }
+  .side-rail .rail-label {
+    font-family: 'Orbitron', sans-serif; font-size: 0.68rem; text-transform: uppercase;
+    letter-spacing: 0.3em; color: var(--gold); text-shadow: 0 0 10px rgba(0,0,0,0.4); margin-bottom: 2px;
+  }
+  .rail-btn {
+    background: linear-gradient(160deg, rgba(255,255,255,0.12), rgba(255,255,255,0.03));
+    border: 1px solid rgba(255,255,255,0.25); backdrop-filter: blur(4px);
+    color: var(--text-primary); border-radius: 10px; padding: 11px 14px;
+    font-family: 'Sora', sans-serif; font-weight: 600; font-size: 0.85rem;
+    cursor: pointer; text-align: left; transition: background 0.15s ease, transform 0.15s ease;
+  }
+  .rail-btn:hover { background: rgba(255,255,255,0.16); transform: translateX(2px); }
+
+  .hex-cluster { position: relative; width: 600px; height: 600px; flex-shrink: 0; max-width: 100%; perspective: 1400px; }
+
+  .core-glow {
+    position: absolute; top: 50%; left: 50%; width: 460px; height: 460px; margin: -230px 0 0 -230px;
+    border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.28), rgba(244,51,151,0.18) 45%, transparent 72%);
+    filter: blur(18px); animation: corePulseGlow 4.2s ease-in-out infinite; z-index: 1;
+  }
+
+  .tilt-wrap {
+    position: absolute; top: 50%; left: 50%; margin: -114px 0 0 -130px;
+    transform-style: preserve-3d; z-index: 5; animation: idleFloat 6s ease-in-out infinite;
+  }
+
+  .hex-ring { position: absolute; top: 50%; left: 50%; transform-style: preserve-3d; }
+  .ring-a { width: 330px; height: 288px; margin: -144px 0 0 -165px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.10), rgba(244,51,151,0.06));
+    border: 1px solid rgba(255,255,255,0.28); transform: translateZ(-60px) scale(1.16);
+    animation: ringSpin 24s linear infinite; }
+  .ring-b { width: 330px; height: 288px; margin: -144px 0 0 -165px;
+    border: 1px solid rgba(251,191,36,0.28); transform: translateZ(-110px) scale(1.3) rotate(15deg);
+    animation: ringSpin 32s linear infinite reverse; }
+
+  .core-hex {
+    position: relative; width: 260px; height: 228px; cursor: pointer;
+    background: linear-gradient(155deg, #FF6EC7, #7C6BF0 45%, #22D3EE 100%);
+    display: flex; align-items: center; justify-content: center;
+    transform: translateZ(30px);
+    box-shadow: 0 0 0 3px rgba(255,255,255,0.5) inset, 0 0 60px 10px rgba(244,51,151,0.55),
+      0 0 140px 26px rgba(34,211,238,0.36), 0 20px 50px rgba(0,0,0,0.5);
+  }
+  .core-hex::before {
+    content: ''; position: absolute; inset: -5px; z-index: -1; clip-path: var(--hex);
+    background: conic-gradient(from 0deg, var(--cyan), var(--violet), var(--magenta), var(--gold), var(--green), var(--cyan));
+    animation: borderSpin 5s linear infinite; filter: blur(2px);
+  }
+  .core-content { text-align: center; width: 165px; }
+  .core-content .eyebrow {
+    font-family: 'Orbitron', sans-serif; font-size: 9px; letter-spacing: 0.3em; color: #fff;
+    text-shadow: 0 0 10px rgba(0,0,0,0.4); margin-bottom: 4px;
+  }
+  .core-title {
+    font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 1.15rem; letter-spacing: 0.03em;
+    color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.35); margin-bottom: 4px;
+  }
+  .core-desc { font-size: 9.5px; line-height: 1.5; color: rgba(255,255,255,0.9); }
+
+  .orbit { position: absolute; top: 50%; left: 50%; width: 0; height: 0; transform: rotate(var(--angle)); }
+  .hex-slot { position: absolute;
+    transform: translate(var(--orbit-radius), calc(-1 * var(--hex-half-h))) rotate(calc(-1 * var(--angle))); }
+
+  /* The soft ambient halo behind each hex — a plain blurred circle, NOT
+     clip-path'd to the hex shape, so it genuinely bleeds into the dark
+     background like bokeh rather than stopping at the hex's edge. This
+     is a sibling of .hex-orbit (not a pseudo-element on it) specifically
+     so it's never subject to .hex-orbit's own clip-path.
+
+     Deliberately mixed toward white, not the raw --glow color: the hex
+     face itself is already that exact color, so a same-color halo just
+     reads as more of the same fill bleeding outward — no perceptible
+     "glow" at all, just a bigger blob of identical color. Shifting it
+     toward white gives it a fluorescent, whiter-hot core that actually
+     contrasts against the hex's own saturated fill, the way a real
+     glow looks brighter than the thing it's coming from. */
+  .hex-halo {
+    position: absolute; inset: -22px; border-radius: 50%;
+    background: radial-gradient(circle,
+      color-mix(in srgb, var(--glow) 55%, white 45%) 0%,
+      color-mix(in srgb, var(--glow) 55%, white 45%) 40%,
+      transparent 72%);
+    filter: blur(5px); opacity: 0.9; pointer-events: none;
+    animation: corePulseGlow 4.2s ease-in-out infinite; animation-delay: var(--delay, 0s);
+  }
+
+  /* Flow lines are drawn as SVG (see #spokeSvg, populated by JS) — a
+     CSS dashed border can't animate its dash pattern, so a literal
+     "information flowing" effect needs stroke-dasharray/dashoffset. */
+  #spokeSvg { position: absolute; inset: 0; z-index: 1; overflow: visible; pointer-events: none; }
+  .flow-line-base { opacity: 0.18; }
+  .flow-line-flow { stroke-dasharray: 8 14; animation: flowMove 1.4s linear infinite; }
+
+  .hex-orbit {
+    position: relative; width: 170px; height: 148px; overflow: hidden;
+    clip-path: var(--hex); border: none; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+    text-align: center; padding: 10px 16px;
+    background: linear-gradient(155deg, var(--glow), rgba(10,8,24,0.65) 75%);
+    box-shadow: 0 0 0 2px rgba(255,255,255,0.25) inset,
+      0 0 45px 6px color-mix(in srgb, var(--glow) 65%, white 35%),
+      0 0 90px 4px color-mix(in srgb, var(--glow) 65%, white 35%),
+      0 14px 30px rgba(0,0,0,0.4);
+    animation: breathe 3.8s ease-in-out infinite; animation-delay: var(--delay, 0s);
+  }
+  .hex-orbit::before {
+    content: ''; position: absolute; inset: -4px; z-index: -1; clip-path: var(--hex);
+    background: conic-gradient(from 0deg, var(--glow), #fff, var(--glow));
+    opacity: 0.8; filter: blur(1.5px); animation: edgePulse 3.2s ease-in-out infinite; animation-delay: var(--delay, 0s);
+  }
+  .hex-orbit.active { box-shadow: 0 0 0 3px #fff inset,
+    0 0 55px 8px color-mix(in srgb, var(--glow) 65%, white 35%),
+    0 0 100px 6px color-mix(in srgb, var(--glow) 65%, white 35%); }
+
+  .hex-icon { font-size: 1.6rem; filter: drop-shadow(0 0 8px rgba(255,255,255,0.6)); }
+  .hex-title {
+    font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 0.78rem;
+    letter-spacing: 0.05em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,0.35);
+  }
+  .hex-status { font-size: 0.65rem; color: rgba(255,255,255,0.88); display: flex; align-items: center; gap: 5px; }
+  .hex-status .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--status-pending); flex-shrink: 0; box-shadow: 0 0 6px currentColor; }
+  .hex-status.status-good .dot { background: var(--status-good); color: var(--status-good); }
+  .hex-status.status-pending .dot { background: var(--status-pending); color: var(--status-pending); }
+  .hex-underline { width: 46%; height: 2px; margin-top: 2px; border-radius: 2px;
+    background: var(--status-pending); box-shadow: 0 0 8px currentColor; color: var(--status-pending); }
+  .hex-underline.status-good { background: var(--status-good); color: var(--status-good); }
+
+  .panel {
+    display: none; max-width: 820px; margin: 0 auto;
+    background: linear-gradient(160deg, rgba(255,255,255,0.10), rgba(255,255,255,0.03));
+    border: 1px solid var(--panel-border); backdrop-filter: blur(6px); border-radius: 20px;
+    padding: 30px 32px; margin-bottom: 16px;
+    box-shadow: 0 0 60px -14px var(--glow, rgba(167,139,250,0.4)), 0 20px 50px rgba(0,0,0,0.35);
+  }
+  .panel.active { display: block; animation: pageIn 0.3s ease; }
+  .panel h2 { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 1.2rem; margin-bottom: 6px; letter-spacing: 0.02em; }
+  .panel > p.hint { color: var(--text-dim); font-size: 0.85rem; margin-bottom: 14px; line-height: 1.5; }
+  #panel-addsource    { --glow: var(--addsource-glow); }
+  #panel-scriptwriter { --glow: var(--scriptwriter-glow); }
+  #panel-video        { --glow: var(--video-glow); }
+  #panel-audio        { --glow: var(--audio-glow); }
+  #panel-mindmap      { --glow: var(--mindmap-glow); }
+  #panel-launchpad    { --glow: var(--launchpad-glow); }
+  #panel-library      { --glow: var(--cyan); }
+
+  textarea, input[type="text"], input[type="number"] {
+    background: rgba(0,0,0,0.28); color: var(--text-primary);
+    border: 1px solid var(--panel-border); border-radius: 8px; padding: 9px; font-family: inherit;
+  }
+  textarea { width: 100%; height: 90px; }
+  textarea.tall { height: 220px; font-size: 0.85rem; }
+  input[type="text"] { width: 260px; }
+  input[type="number"] { width: 90px; }
+  label.field-label { display: block; font-size: 0.75rem; color: var(--text-dim); margin: 10px 0 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+  button {
+    border: none; border-radius: 8px; padding: 10px 18px; cursor: pointer;
+    font-family: 'Sora', sans-serif; font-weight: 700; font-size: 0.85rem;
+    background: linear-gradient(135deg, var(--cyan), #2563eb);
+    color: #05050b; margin: 4px 6px 4px 0;
+  }
+  button.secondary { background: rgba(255,255,255,0.1); color: var(--text-primary); }
+  button.danger { background: linear-gradient(135deg, #ff6b6b, #b0322f); color: #fff; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  select { padding: 8px; margin: 4px 6px 4px 0; border-radius: 8px; background: rgba(0,0,0,0.28); color: var(--text-primary); border: 1px solid var(--panel-border); }
+
+  pre {
+    text-align: left; background: rgba(0,0,0,0.4); border: 1px solid var(--panel-border);
+    border-radius: 8px; padding: 12px; overflow: auto; max-height: 260px; font-size: 0.8rem;
+  }
+
+  .source-row, .media-row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-bottom: 1px dashed rgba(255,255,255,0.12); }
+  .source-row .source-title, .media-row .media-title { font-weight: 700; }
+  .source-row .source-meta, .media-row .media-meta { font-size: 0.75em; color: var(--text-dim); }
+  .source-row .source-actions, .media-row .media-actions { margin-left: auto; }
+
+  #mindmap { margin-top: 14px; }
+  .mm-node { margin: 6px 0 6px 30px; position: relative; }
+  .mm-node::before { content: ''; position: absolute; left: -16px; top: 0; bottom: 0; border-left: 1px dashed var(--green); opacity: 0.4; }
+  .mm-root { margin-left: 0; } .mm-root::before { display: none; }
+  .mm-node-label {
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    min-width: 96px; padding: 10px 22px; clip-path: var(--hex);
+    background: linear-gradient(120deg, var(--green), var(--teal));
+    color: #04140f; font-weight: 700; font-size: 0.85rem; font-family: 'Sora', sans-serif; border: none; position: relative;
+    box-shadow: 0 0 20px -4px var(--green);
+  }
+  .mm-root > .mm-node-label { font-size: 0.95rem; padding: 12px 28px; }
+  .mm-node-label:hover { filter: brightness(1.15); }
+  .mm-node-label.selected { outline: 2px solid #fff; outline-offset: 2px; }
+
+  #expansionPanel {
+    margin-top: 18px; padding: 18px; background: rgba(0,0,0,0.25); border: 1px solid var(--panel-border);
+    border-radius: 14px; display: none;
+  }
+  .flag-grounded { color: var(--status-good); } .flag-extended { color: var(--status-pending); }
+
+  #fileSourceInput { display: none; }
+
+  @media (max-width: 1050px) {
+    .hub-row { flex-direction: column; }
+    .side-rail { flex-direction: row; flex-wrap: wrap; min-width: 0; justify-content: center; }
+    .hex-cluster { width: 100%; max-width: 460px; height: 460px; }
+    :root { --orbit-radius: 150px; --hex-half-h: 56px; }
+    .hex-orbit { width: 130px; height: 112px; padding: 8px 10px; }
+    .hex-icon { font-size: 1.3rem; }
+    .hex-title { font-size: 0.68rem; }
+  }
+</style>
+<!-- Puter.js — browser-only SDK, must be loaded here, not in main process -->
+<script src="https://js.puter.com/v2/"></script>
+</head>
+<body>
+  <div class="backdrop"><div class="rays a"></div><div class="rays b"></div></div>
+
+  <div class="app">
+    <header>
+      <h1>MIBOOK</h1>
+      <p>Your grounded notebook — sources in, insight out.</p>
+    </header>
+    <p id="bridge-check">Checking nbAPI bridge…</p>
+
+    <button class="back-btn" id="btnBack">← Back to hub</button>
+
+    <div class="hub-row" id="hubRow">
+      <div class="side-rail">
+        <div class="rail-label">Notebook</div>
+        <button class="rail-btn" id="btnNotebooks">Notebooks</button>
+        <button class="rail-btn" id="btnNotes">Notes</button>
+      </div>
+
+      <div class="hex-cluster" id="hexCluster">
+        <div class="core-glow"></div>
+
+        <svg id="spokeSvg"></svg>
+
+        <div class="tilt-wrap" id="tiltWrap">
+          <div class="hex-ring ring-b hexshape"></div>
+          <div class="hex-ring ring-a hexshape"></div>
+          <div class="core-hex hexshape" id="coreHex">
+            <div class="core-content">
+              <div class="eyebrow">MEDIA LIBRARY</div>
+              <div class="core-title">MIBOOK</div>
+              <div class="core-desc">Every finished video and podcast lives here. Click to open.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="orbit" style="--angle:-90deg; --delay:0s; --glow:var(--addsource-glow);">
+          <div class="hex-slot">
+            <div class="hex-halo"></div>
+            <button class="hex-orbit" data-panel="addsource">
+              <div class="hex-icon">📥</div>
+              <div class="hex-title">Add Source</div>
+              <div class="hex-status status-pending" id="status-addsource"><span class="dot"></span><span class="txt">Loading…</span></div>
+              <div class="hex-underline status-pending" id="underline-addsource"></div>
+            </button>
+          </div>
+        </div>
+
+        <div class="orbit" style="--angle:-30deg; --delay:0.25s; --glow:var(--scriptwriter-glow);">
+          <div class="hex-slot">
+            <div class="hex-halo"></div>
+            <button class="hex-orbit" data-panel="scriptwriter">
+              <div class="hex-icon">✍️</div>
+              <div class="hex-title">Script Writer</div>
+              <div class="hex-status status-pending" id="status-scriptwriter"><span class="dot"></span><span class="txt">No script yet</span></div>
+              <div class="hex-underline status-pending" id="underline-scriptwriter"></div>
+            </button>
+          </div>
+        </div>
+
+        <div class="orbit" style="--angle:30deg; --delay:0.5s; --glow:var(--video-glow);">
+          <div class="hex-slot">
+            <div class="hex-halo"></div>
+            <button class="hex-orbit" data-panel="video">
+              <div class="hex-icon">🎬</div>
+              <div class="hex-title">Video</div>
+              <div class="hex-status status-pending" id="status-video"><span class="dot"></span><span class="txt">No script pasted</span></div>
+              <div class="hex-underline status-pending" id="underline-video"></div>
+            </button>
+          </div>
+        </div>
+
+        <div class="orbit" style="--angle:90deg; --delay:0.75s; --glow:var(--audio-glow);">
+          <div class="hex-slot">
+            <div class="hex-halo"></div>
+            <button class="hex-orbit" data-panel="audio">
+              <div class="hex-icon">🎙️</div>
+              <div class="hex-title">Podcast</div>
+              <div class="hex-status status-pending" id="status-audio"><span class="dot"></span><span class="txt">No script pasted</span></div>
+              <div class="hex-underline status-pending" id="underline-audio"></div>
+            </button>
+          </div>
+        </div>
+
+        <div class="orbit" style="--angle:150deg; --delay:1s; --glow:var(--mindmap-glow);">
+          <div class="hex-slot">
+            <div class="hex-halo"></div>
+            <button class="hex-orbit" data-panel="mindmap">
+              <div class="hex-icon">🧠</div>
+              <div class="hex-title">Mind Map</div>
+              <div class="hex-status status-pending" id="status-mindmap"><span class="dot"></span><span class="txt">Not generated yet</span></div>
+              <div class="hex-underline status-pending" id="underline-mindmap"></div>
+            </button>
+          </div>
+        </div>
+
+        <div class="orbit" style="--angle:210deg; --delay:1.25s; --glow:var(--launchpad-glow);">
+          <div class="hex-slot">
+            <div class="hex-halo"></div>
+            <button class="hex-orbit" data-panel="launchpad">
+              <div class="hex-icon">🚀</div>
+              <div class="hex-title">Launch Pad</div>
+              <div class="hex-status status-pending" id="status-launchpad"><span class="dot"></span><span class="txt">No media yet</span></div>
+              <div class="hex-underline status-pending" id="underline-launchpad"></div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="side-rail">
+        <div class="rail-label">Workspace</div>
+        <button class="rail-btn" id="btnChat">Chat</button>
+        <button class="rail-btn" id="btnSettings">Settings</button>
+        <button class="rail-btn" id="btnExportNotebook">Export notebook</button>
+      </div>
+    </div>
+
+    <section class="panel" id="panel-addsource">
+      <h2>Add Source</h2>
+      <p class="hint">Persisted in IndexedDB (persist:notebook partition — survives restarts). Checked sources ground everything else.</p>
+      <div>
+        <input type="text" id="sourceTitleInput" placeholder="Source title" />
+        <button id="btnAddPastedSource">Add pasted text</button>
+        <button id="btnAddUrlSource" class="secondary">Add from URL</button>
+        <button id="btnAddFileSource" class="secondary">Upload file</button>
+        <button id="btnAddVideoSource" class="secondary" disabled title="Video transcription not built yet">Add from video (soon)</button>
+        <input type="file" id="fileSourceInput" accept=".txt,.md" />
+      </div>
+      <textarea id="sourcePasteInput" placeholder="Paste text to add as a source…"></textarea>
+      <div id="sourcesList"><em>Loading sources…</em></div>
+    </section>
+
+    <section class="panel" id="panel-scriptwriter">
+      <h2>Script Writer</h2>
+      <p class="hint">Writes — or rewrites — a script for Video or Podcast, grounded in your checked sources. Copy the result and paste it into the matching hex for production.</p>
+      <div>
+        <label class="field-label">Format</label>
+        <select id="swFormat">
+          <option value="video">Video (per-slide)</option>
+          <option value="podcast">Podcast (continuous)</option>
+        </select>
+        <label class="field-label" style="display:inline-block; margin-left:12px;">Length (minutes)</label>
+        <input type="number" id="swLength" value="5" min="1" max="30" />
+      </div>
+      <label class="field-label">Topic / focus (optional)</label>
+      <input type="text" id="swTopic" placeholder="Leave blank to let it infer from sources" style="width:100%;" />
+      <label class="field-label">Mood / tone</label>
+      <select id="swMood">
+        <option value="">Neutral — clear and informative</option>
+        <option value="punchy">Punchy &amp; Energetic</option>
+        <option value="conversational">Warm &amp; Conversational</option>
+        <option value="formal">Formal &amp; Authoritative</option>
+        <option value="dramatic">Dramatic &amp; Cinematic</option>
+        <option value="calm">Calm &amp; Reflective</option>
+        <option value="urgent">Urgent &amp; Breaking-news</option>
+        <option value="humorous">Light &amp; Humorous</option>
+        <option value="persuasive">Persuasive &amp; Sales-driven</option>
+        <option value="inspirational">Inspirational &amp; Motivational</option>
+        <option value="minimalist">Minimalist &amp; Direct</option>
+      </select>
+      <label class="field-label">Paste an existing script here to rewrite it (optional)</label>
+      <textarea id="swExisting" placeholder="Paste a script to revise — leave blank to write a new one"></textarea>
+      <label class="field-label">Extra rewrite notes (optional, on top of the mood above)</label>
+      <input type="text" id="swInstructions" placeholder="e.g. cut to 3 minutes, add a hook, drop the second example" style="width:100%;" />
+      <div style="margin-top:12px;">
+        <button id="swBtnPuter">Write via Puter</button>
+        <button id="swBtnOpenAI">Write via OpenAI-compatible</button>
+      </div>
+      <label class="field-label">Result — copy this into the Video or Podcast hex</label>
+      <textarea id="swOutput" class="tall" readonly placeholder="(no script yet)"></textarea>
+      <button id="swBtnCopy" class="secondary">Copy to clipboard</button>
+      <button id="swBtnSend" class="secondary">Send to production hex →</button>
+    </section>
+
+    <section class="panel" id="panel-video">
+      <h2>Video</h2>
+      <p class="hint">Paste a script from Script Writer (or arrive here via its "Send to production hex" button) — format: "SLIDE 1: Title" followed by its narration, blank line, next slide… — parse it, then synthesize narration per slide.</p>
+      <textarea id="videoScriptPaste" class="tall" placeholder="SLIDE 1: Title&#10;Narration for this slide...&#10;&#10;SLIDE 2: Title&#10;Narration..."></textarea>
+      <button id="btnParseVideoScript">Parse script</button>
+      <pre id="videoParseOutput">(not parsed yet)</pre>
+      <label class="field-label">Narration</label>
+      <select id="providerSelect">
+        <option value="edge-tts">edge-tts</option>
+        <option value="kokoro">Kokoro-82M (requires local setup)</option>
+      </select>
+      <select id="voiceSelect"></select>
+      <button id="btnNarrate">Generate narration</button>
+      <pre id="narrationOutput">(no output yet)</pre>
+
+      <label class="field-label">Render (needs narration above first)</label>
+      <select id="videoResolution">
+        <option value="720p">720p (faster — ~8-10 min on a 4-core CPU host)</option>
+        <option value="1080p">1080p (slower — ~20-25 min on a 4-core CPU host)</option>
+      </select>
+      <select id="videoFps">
+        <option value="24">24 fps</option>
+        <option value="30">30 fps</option>
+      </select>
+      <input type="text" id="videoTitleInput" placeholder="Video title" style="width:100%; margin-top:8px;" />
+      <button id="btnRenderVideo" disabled>Render video</button>
+      <pre id="renderOutput">(narrate first — this button unlocks once narration succeeds)</pre>
+    </section>
+
+    <section class="panel" id="panel-audio">
+      <h2>Podcast</h2>
+      <p class="hint">Paste a continuous script from Script Writer (or arrive here via its "Send to production hex" button) and produce one finished episode file — this is a real, complete artifact the moment it finishes, so it lands straight in the Library.</p>
+      <input type="text" id="episodeTitleInput" placeholder="Episode title" style="width:100%;" />
+      <textarea id="podcastScriptPaste" class="tall" placeholder="Paste your continuous podcast script here…"></textarea>
+      <label class="field-label">Narration</label>
+      <select id="podcastProviderSelect">
+        <option value="edge-tts">edge-tts</option>
+        <option value="kokoro">Kokoro-82M (requires local setup)</option>
+      </select>
+      <select id="podcastVoiceSelect"></select>
+      <button id="btnProduceEpisode">Produce episode</button>
+      <pre id="podcastOutput">(no output yet)</pre>
+    </section>
+
+    <section class="panel" id="panel-mindmap">
+      <h2>Mind Map</h2>
+      <p class="hint">Surfaces every topic your checked sources can produce. Click any hex node to see the full explanation — from there you can send it straight to Script Writer.</p>
+      <div>
+        <button id="btnMindMapPuter">Generate via Puter</button>
+        <button id="btnMindMapOpenAI">Generate via OpenAI-compatible</button>
+      </div>
+      <div id="mindmap"></div>
+
+      <div id="expansionPanel">
+        <h3 id="expansionTitle"></h3>
+        <p id="expansionFlag"></p>
+        <div id="expansionBody" style="white-space: pre-wrap;"></div>
+        <button id="btnAddToSources" class="secondary">Add to Sources</button>
+        <button id="btnSendToScriptWriter" class="secondary">Send to Script Writer →</button>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-launchpad">
+      <h2>Launch Pad</h2>
+      <p class="hint">Publish a finished item from your Library to a platform. The actual upload isn't built yet (opens the platform + reveals the file once it is) — this is wired but honest about that.</p>
+      <label class="field-label">Media to publish</label>
+      <select id="publishMedia"></select>
+      <label class="field-label">Platform</label>
+      <select id="publishTarget">
+        <optgroup label="Video platforms">
+          <option value="youtube">YouTube</option>
+          <option value="tiktok">TikTok</option>
+          <option value="instagram">Instagram Reels</option>
+          <option value="facebook">Facebook</option>
+          <option value="x">X (Twitter)</option>
+          <option value="linkedin">LinkedIn</option>
+          <option value="vimeo">Vimeo</option>
+          <option value="dailymotion">Dailymotion</option>
+        </optgroup>
+        <optgroup label="Podcast platforms">
+          <option value="spotify">Spotify</option>
+          <option value="apple-podcasts">Apple Podcasts</option>
+          <option value="youtube-music">YouTube Music</option>
+          <option value="soundcloud">SoundCloud</option>
+          <option value="anchor">Anchor</option>
+        </optgroup>
+        <optgroup label="Other">
+          <option value="local">Local file only</option>
+        </optgroup>
+      </select>
+      <div><button id="btnPublish">Publish</button></div>
+      <pre id="publishOutput">(no output yet — publish() is a stub until the upload integrations exist)</pre>
+    </section>
+
+    <section class="panel" id="panel-library">
+      <h2>Library</h2>
+      <p class="hint">Finished, playable artifacts only — podcast episodes now, videos once the Remotion render pipeline exists.</p>
+      <div id="mediaList"><em>Loading…</em></div>
+    </section>
+  </div>
+
+  <script>
+    // --- Navigation: hex click (or core hex) opens a full page ------------
+    const hubRow = document.getElementById('hubRow');
+    const backBtn = document.getElementById('btnBack');
+
+    function openPanel(panelId) {
+      document.querySelectorAll('.hex-orbit').forEach(t => t.classList.remove('active'));
+      const activeOrbit = document.querySelector(`.hex-orbit[data-panel="${panelId}"]`);
+      if (activeOrbit) activeOrbit.classList.add('active');
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('panel-' + panelId).classList.add('active');
+      hubRow.classList.add('hidden');
+      backBtn.classList.add('visible');
+    }
+
+    document.querySelectorAll('.hex-orbit').forEach((tile) => {
+      tile.addEventListener('click', () => openPanel(tile.dataset.panel));
+    });
+
+    document.getElementById('coreHex').addEventListener('click', () => {
+      openPanel('library');
+      renderLibrary();
+    });
+
+    backBtn.addEventListener('click', () => {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      hubRow.classList.remove('hidden');
+      backBtn.classList.remove('visible');
+      renderSpokes(); // hub was display:none, so a resize while hidden could've computed zero-size lines
+    });
+
+    // --- Flow lines: real SVG lines (a CSS dashed border can't animate
+    // its own dash pattern) so the connectors actually read as data
+    // flowing to/from each hex, not just a static dashed line.
+    const SPOKE_CONNECTIONS = [
+      { angle: -90, color: 'var(--addsource-glow)' },
+      { angle: -30, color: 'var(--scriptwriter-glow)' },
+      { angle: 30, color: 'var(--video-glow)' },
+      { angle: 90, color: 'var(--audio-glow)' },
+      { angle: 150, color: 'var(--mindmap-glow)' },
+      { angle: 210, color: 'var(--launchpad-glow)' },
+    ];
+
+    function renderSpokes() {
+      const svg = document.getElementById('spokeSvg');
+      const rect = document.getElementById('hexCluster').getBoundingClientRect();
+      const cx = rect.width / 2;
+      const cy = rect.height / 2;
+      const radius = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--orbit-radius'));
+
+      svg.setAttribute('viewBox', `0 0 ${rect.width} ${rect.height}`);
+      svg.innerHTML = '';
+
+      SPOKE_CONNECTIONS.forEach(({ angle, color }, i) => {
+        const rad = (angle * Math.PI) / 180;
+        const x2 = cx + radius * Math.cos(rad);
+        const y2 = cy + radius * Math.sin(rad);
+
+        const base = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        base.setAttribute('x1', cx); base.setAttribute('y1', cy);
+        base.setAttribute('x2', x2); base.setAttribute('y2', y2);
+        base.setAttribute('stroke', color); base.setAttribute('stroke-width', '2');
+        base.setAttribute('class', 'flow-line-base');
+        svg.appendChild(base);
+
+        // The animated overlay — dashes marching along the same line,
+        // staggered per connection so the hub doesn't pulse in lockstep.
+        const flow = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        flow.setAttribute('x1', cx); flow.setAttribute('y1', cy);
+        flow.setAttribute('x2', x2); flow.setAttribute('y2', y2);
+        flow.setAttribute('stroke', color); flow.setAttribute('stroke-width', '2.5');
+        flow.setAttribute('class', 'flow-line-flow');
+        flow.style.animationDelay = (i * 0.2) + 's';
+        svg.appendChild(flow);
+      });
+    }
+
+    renderSpokes();
+    let spokeResizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(spokeResizeTimer);
+      spokeResizeTimer = setTimeout(renderSpokes, 120);
+    });
+
+    // --- Mouse-follow 3D tilt on the core hex -------------------------------
+    const cluster = document.getElementById('hexCluster');
+    const tiltWrap = document.getElementById('tiltWrap');
+    cluster.addEventListener('mousemove', (e) => {
+      const rect = cluster.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      const y = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+      tiltWrap.style.animation = 'none';
+      tiltWrap.style.transform = `rotateX(${-y * 12}deg) rotateY(${x * 14}deg)`;
+    });
+    cluster.addEventListener('mouseleave', () => {
+      tiltWrap.style.animation = 'idleFloat 6s ease-in-out infinite';
+      tiltWrap.style.transform = '';
+    });
+
+    // --- Honest stubs for side-rail items not built yet --------------------
+    document.getElementById('btnNotebooks').addEventListener('click', () => {
+      alert('Notebooks switcher not built yet — currently everything lives in one default notebook.');
+    });
+    document.getElementById('btnNotes').addEventListener('click', () => {
+      alert('Notes drawer not built yet.');
+    });
+    document.getElementById('btnChat').addEventListener('click', () => {
+      alert('Grounded chat not built yet.');
+    });
+    document.getElementById('btnSettings').addEventListener('click', () => {
+      alert('Settings not built yet — will hold default provider, API keys, and voice defaults.');
+    });
+    document.getElementById('btnExportNotebook').addEventListener('click', () => {
+      alert('Export not built yet — will dump Notebooks + Sources + Notes as Markdown/JSON.');
+    });
+
+    // --- Hex status helper ---------------------------------------------------
+    function setHexStatus(key, text, good) {
+      const statusEl = document.getElementById('status-' + key);
+      const underlineEl = document.getElementById('underline-' + key);
+      statusEl.querySelector('.txt').textContent = text;
+      statusEl.classList.toggle('status-good', !!good);
+      statusEl.classList.toggle('status-pending', !good);
+      underlineEl.classList.toggle('status-good', !!good);
+      underlineEl.classList.toggle('status-pending', !good);
+    }
+  </script>
+
+  <script src="db.js"></script>
+  <script>
+    // --- Bridge sanity check ---------------------------------------------
+    const bridgeEl = document.getElementById('bridge-check');
+    if (window.nbAPI && typeof window.nbAPI.generate === 'function') {
+      bridgeEl.textContent = 'nbAPI bridge: connected';
+      bridgeEl.className = 'ok';
+    } else {
+      bridgeEl.textContent = 'nbAPI bridge: NOT FOUND — check preload path';
+      bridgeEl.className = 'fail';
+    }
+
+    let currentNotebook = null;
+    let lastValidatedScript = null; // video: [{slide, title, narration}]
+    let lastNarrationResult = null; // video: { slides: [...with narrationAudioPath+durationSeconds], totalDurationSeconds }
+
+    // --- Sources -------------------------------------------------------------
+    async function refreshSourcesList() {
+      const listEl = document.getElementById('sourcesList');
+      const sources = await window.NotebookDB.listSources(currentNotebook.id);
+      const selectedCount = sources.filter(s => s.selected).length;
+      setHexStatus('addsource', sources.length === 0
+        ? 'No sources yet'
+        : `${sources.length} sources · ${selectedCount} selected`, sources.length > 0);
+
+      if (sources.length === 0) {
+        listEl.innerHTML = '<em>No sources yet — add one above.</em>';
+        return;
+      }
+      listEl.innerHTML = '';
+      sources.forEach((source) => {
+        const row = document.createElement('div');
+        row.className = 'source-row';
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = source.selected;
+        checkbox.addEventListener('change', async () => {
+          await window.NotebookDB.updateSource(source.id, { selected: checkbox.checked });
+          refreshSourcesList();
+        });
+        const info = document.createElement('div');
+        const title = document.createElement('div');
+        title.className = 'source-title';
+        title.textContent = source.title;
+        const meta = document.createElement('div');
+        meta.className = 'source-meta';
+        meta.textContent = source.type
+          + (source.basedOnSources === false ? ' · extends beyond sources' : '')
+          + ' · ' + new Date(source.createdAt).toLocaleString();
+        info.appendChild(title); info.appendChild(meta);
+        const actions = document.createElement('div');
+        actions.className = 'source-actions';
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'danger';
+        deleteBtn.textContent = 'Delete';
+        deleteBtn.addEventListener('click', async () => {
+          await window.NotebookDB.deleteSource(source.id);
+          refreshSourcesList();
+        });
+        actions.appendChild(deleteBtn);
+        row.appendChild(checkbox); row.appendChild(info); row.appendChild(actions);
+        listEl.appendChild(row);
+      });
+    }
+
+    document.getElementById('btnAddPastedSource').addEventListener('click', async () => {
+      const title = document.getElementById('sourceTitleInput').value.trim() || 'Untitled source';
+      const text = document.getElementById('sourcePasteInput').value.trim();
+      if (!text) return;
+      await window.NotebookDB.addSource(currentNotebook.id, { type: 'pasted-text', title, text });
+      document.getElementById('sourceTitleInput').value = '';
+      document.getElementById('sourcePasteInput').value = '';
+      refreshSourcesList();
+    });
+
+    document.getElementById('btnAddUrlSource').addEventListener('click', async () => {
+      const url = prompt('URL to fetch as a source:');
+      if (!url) return;
+      try {
+        const { title, text } = await window.nbAPI.fetchSource(url);
+        await window.NotebookDB.addSource(currentNotebook.id, { type: 'url', title: title || url, text });
+        await refreshSourcesList();
+      } catch (err) { alert('Could not fetch that URL: ' + err.message); }
+    });
+
+    document.getElementById('btnAddFileSource').addEventListener('click', () => {
+      document.getElementById('fileSourceInput').click();
+    });
+    document.getElementById('fileSourceInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const text = await file.text();
+      await window.NotebookDB.addSource(currentNotebook.id, { type: 'uploaded-file', title: file.name, text });
+      await refreshSourcesList();
+      e.target.value = '';
+    });
+
+    async function sourcesText() {
+      const text = await window.NotebookDB.getSelectedSourcesText(currentNotebook.id);
+      return text || '(no sources selected)';
+    }
+
+    function promptOpenAICreds() {
+      const baseUrl = prompt('Base URL (e.g. https://api.openai.com/v1)');
+      const apiKey = prompt('API key');
+      const model = prompt('Model (e.g. gpt-4o-mini)');
+      if (!baseUrl || !apiKey || !model) return null;
+      return { baseUrl, apiKey, model };
+    }
+
+    // --- Script Writer ---------------------------------------------------
+    // Concrete, specific tone descriptions the model can act on directly —
+    // this is the actual point of the mood picker: "make it punchier" is
+    // vague; "short sentences, active verbs, a strong hook in the first
+    // line" is something a model can follow precisely.
+    const MOOD_DESCRIPTIONS = {
+      '': 'neutral, clear, informative',
+      punchy: 'punchy and energetic — short sentences, active verbs, a strong hook in the first line, minimal qualifiers',
+      conversational: "warm and conversational — like explaining to a friend, contractions welcome, occasional rhetorical questions",
+      formal: 'formal and authoritative — precise language, no contractions, measured pacing',
+      dramatic: 'dramatic and cinematic — building tension, vivid imagery, pauses for effect, a sense of stakes',
+      calm: 'calm and reflective — unhurried pacing, thoughtful transitions, space for ideas to land',
+      urgent: 'urgent, breaking-news style — short punchy lines, present tense, a sense of immediacy',
+      humorous: 'light and humorous — playful asides, a wry tone, never at the expense of accuracy',
+      persuasive: 'persuasive and sales-driven — clear benefit statements, confident calls to action, addresses objections',
+      inspirational: 'inspirational and motivational — uplifting language, forward-looking, ends on a call to action',
+      minimalist: "minimalist and direct — no filler words, short declarative sentences, respect the listener's time",
+    };
+
+    function formatVideoScriptText(slides) {
+      return slides.map(s => {
+        const bulletLines = (s.bullets || []).map(b => `- ${b}`).join('\n');
+        return `SLIDE ${s.slide}: ${s.title}\n${bulletLines ? bulletLines + '\n' : ''}${s.narration}`;
+      }).join('\n\n');
+    }
+
+    function parseVideoScriptText(text) {
+      const blocks = text.split(/\n(?=SLIDE\s+\d+\s*:)/i).map(b => b.trim()).filter(Boolean);
+      return blocks.map((block, i) => {
+        const headerMatch = block.match(/^SLIDE\s+(\d+)\s*:\s*(.*)\n([\s\S]*)$/i);
+        if (!headerMatch) throw new Error(`Could not parse block ${i + 1}: expected "SLIDE N: Title" on its own line`);
+        const slide = parseInt(headerMatch[1], 10);
+        const title = headerMatch[2].trim();
+        const lines = headerMatch[3].split('\n');
+        const bullets = [];
+        const narrationLines = [];
+        let inBullets = true;
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (inBullets && trimmed.startsWith('- ')) {
+            bullets.push(trimmed.slice(2).trim());
+          } else {
+            inBullets = false;
+            if (trimmed) narrationLines.push(trimmed);
+          }
+        }
+        return { slide, title, bullets, narration: narrationLines.join(' ').trim() };
+      });
+    }
+
+    async function runScriptWriter(provider) {
+      const format = document.getElementById('swFormat').value;
+      const length = parseInt(document.getElementById('swLength').value, 10) || 5;
+      const topic = document.getElementById('swTopic').value.trim() || 'the selected sources';
+      const mood = MOOD_DESCRIPTIONS[document.getElementById('swMood').value] || MOOD_DESCRIPTIONS[''];
+      const existing = document.getElementById('swExisting').value.trim();
+      const instructions = document.getElementById('swInstructions').value.trim();
+      const output = document.getElementById('swOutput');
+      output.value = 'Working…';
+
+      try {
+        const grounding = await sourcesText();
+
+        if (format === 'video') {
+          let validated;
+          if (provider === 'puter') {
+            const { system, user } = await window.nbAPI.buildScriptPrompt({
+              topic, style: mood, targetLengthMinutes: length, sourcesText: grounding,
+              existingScript: existing || undefined, rewriteInstructions: instructions || undefined,
+            });
+            const response = await window.puter.ai.chat(
+              [{ role: 'system', content: system }, { role: 'user', content: user }], { model: 'gpt-4o-mini' }
+            );
+            const rawText = typeof response === 'string' ? response : response?.message?.content ?? '';
+            validated = await window.nbAPI.submitScript(rawText, length);
+          } else {
+            const creds = promptOpenAICreds();
+            if (!creds) { output.value = 'Cancelled.'; return; }
+            validated = await window.nbAPI.generate('video-script', {
+              topic, style: mood, targetLengthMinutes: length, sourcesText: grounding,
+              existingScript: existing || undefined, rewriteInstructions: instructions || undefined,
+              provider: 'openai-compatible', ...creds,
+            });
+          }
+          output.value = formatVideoScriptText(validated.script);
+          setHexStatus('scriptwriter', `Video script ready · ${validated.script.length} slides`, true);
+        } else {
+          let script;
+          if (provider === 'puter') {
+            const { system, user } = await window.nbAPI.buildPodcastScriptPrompt({
+              topic, targetLengthMinutes: length, sourcesText: grounding, tone: mood,
+              existingScript: existing || undefined, rewriteInstructions: instructions || undefined,
+            });
+            const response = await window.puter.ai.chat(
+              [{ role: 'system', content: system }, { role: 'user', content: user }], { model: 'gpt-4o-mini' }
+            );
+            const rawText = typeof response === 'string' ? response : response?.message?.content ?? '';
+            script = await window.nbAPI.submitPodcastScript(rawText);
+          } else {
+            const creds = promptOpenAICreds();
+            if (!creds) { output.value = 'Cancelled.'; return; }
+            script = await window.nbAPI.generate('podcast-script', {
+              topic, targetLengthMinutes: length, sourcesText: grounding, tone: mood,
+              existingScript: existing || undefined, rewriteInstructions: instructions || undefined,
+              provider: 'openai-compatible', ...creds,
+            });
+          }
+          output.value = `PODCAST SCRIPT: ${script.title}\n\n${script.script}`;
+          setHexStatus('scriptwriter', 'Podcast script ready', true);
+        }
+      } catch (err) {
+        output.value = 'Failed: ' + err.message;
+      }
+    }
+
+    document.getElementById('swBtnPuter').addEventListener('click', () => runScriptWriter('puter'));
+    document.getElementById('swBtnOpenAI').addEventListener('click', () => runScriptWriter('openai-compatible'));
+    document.getElementById('swBtnCopy').addEventListener('click', async () => {
+      const output = document.getElementById('swOutput');
+      try {
+        await navigator.clipboard.writeText(output.value);
+      } catch (err) {
+        output.select(); document.execCommand('copy');
+      }
+    });
+
+    // Script Writer -> Video/Podcast: hands off whatever is currently in
+    // the output box (including any manual edits made during review) to
+    // the matching production hex, then navigates there. For video this
+    // parses immediately so status updates without a second click; for
+    // podcast it splits the "PODCAST SCRIPT: Title" header back into the
+    // title field + body so the Podcast hex gets both pieces.
+    document.getElementById('swBtnSend').addEventListener('click', () => {
+      const format = document.getElementById('swFormat').value;
+      const text = document.getElementById('swOutput').value.trim();
+      if (!text || text === '(no script yet)') { alert('Generate a script first.'); return; }
+
+      if (format === 'video') {
+        try {
+          const slides = parseVideoScriptText(text);
+          document.getElementById('videoScriptPaste').value = text;
+          document.getElementById('videoParseOutput').textContent = JSON.stringify(slides, null, 2);
+          lastValidatedScript = slides;
+          lastNarrationResult = null;
+          document.getElementById('btnRenderVideo').disabled = true;
+          document.getElementById('renderOutput').textContent = '(narrate first — this button unlocks once narration succeeds)';
+          setHexStatus('video', `Script parsed · ${slides.length} slides`, true);
+          openPanel('video');
+        } catch (err) {
+          alert('Could not parse the script before sending: ' + err.message);
+        }
+      } else {
+        const match = text.match(/^PODCAST SCRIPT:\s*(.*)\n\n([\s\S]*)$/);
+        document.getElementById('episodeTitleInput').value = match ? match[1].trim() : 'Untitled episode';
+        document.getElementById('podcastScriptPaste').value = match ? match[2].trim() : text;
+        openPanel('audio');
+      }
+    });
+
+    // --- Video: paste, parse, narrate ---------------------------------------
+    document.getElementById('btnParseVideoScript').addEventListener('click', () => {
+      const text = document.getElementById('videoScriptPaste').value.trim();
+      const out = document.getElementById('videoParseOutput');
+      if (!text) { out.textContent = 'Paste a script first.'; return; }
+      try {
+        lastValidatedScript = parseVideoScriptText(text);
+        out.textContent = JSON.stringify(lastValidatedScript, null, 2);
+        setHexStatus('video', `Script parsed · ${lastValidatedScript.length} slides`, true);
+        lastNarrationResult = null;
+        document.getElementById('btnRenderVideo').disabled = true;
+        document.getElementById('renderOutput').textContent = '(narrate first — this button unlocks once narration succeeds)';
+      } catch (err) {
+        out.textContent = 'Parse failed: ' + err.message;
+        lastValidatedScript = null;
+      }
+    });
+
+    async function refreshVoices() {
+      const provider = document.getElementById('providerSelect').value;
+      const voices = await window.nbAPI.listVoices(provider);
+      document.getElementById('voiceSelect').innerHTML = voices.map(v => `<option value="${v.id}">${v.label}</option>`).join('');
+    }
+    document.getElementById('providerSelect').addEventListener('change', refreshVoices);
+
+    document.getElementById('btnNarrate').addEventListener('click', async () => {
+      const narrationOutput = document.getElementById('narrationOutput');
+      if (!lastValidatedScript) { narrationOutput.textContent = 'Parse a script above first.'; return; }
+      const provider = document.getElementById('providerSelect').value;
+      const voice = document.getElementById('voiceSelect').value;
+      const unsubscribe = window.nbAPI.onProgress((payload) => {
+        narrationOutput.textContent = 'Progress: ' + JSON.stringify(payload);
+      });
+      try {
+        const result = await window.nbAPI.generate('narration', { script: lastValidatedScript, provider, voice });
+        narrationOutput.textContent = JSON.stringify(result, null, 2);
+        setHexStatus('video', `Narrated · ${Math.round(result.totalDurationSeconds)}s (pre-render)`, true);
+        lastNarrationResult = result;
+        document.getElementById('btnRenderVideo').disabled = false;
+        document.getElementById('renderOutput').textContent = 'Ready to render.';
+      } catch (err) {
+        narrationOutput.textContent = 'Narration failed: ' + err.message;
+      } finally { unsubscribe(); }
+    });
+
+    document.getElementById('btnRenderVideo').addEventListener('click', async () => {
+      const out = document.getElementById('renderOutput');
+      if (!lastNarrationResult) { out.textContent = 'Generate narration first.'; return; }
+      const resolution = document.getElementById('videoResolution').value;
+      const fps = parseInt(document.getElementById('videoFps').value, 10);
+      const title = document.getElementById('videoTitleInput').value.trim() || 'Untitled video';
+
+      const unsubscribe = window.nbAPI.onProgress((payload) => {
+        if (payload.stage === 'video-render') {
+          out.textContent = `Rendering… ${payload.percent}% (${payload.renderedFrames}/${payload.totalFrames} frames)`;
+        }
+      });
+
+      out.textContent = 'Starting render — first run downloads Remotion\'s headless Chromium, which takes a while.';
+      try {
+        const result = await window.nbAPI.generate('video-render', {
+          slides: lastNarrationResult.slides, resolution, fps,
+        });
+        await window.NotebookDB.addMedia(currentNotebook.id, {
+          type: 'video', title, filePath: result.filePath, durationSeconds: result.durationSeconds,
+        });
+        out.textContent = JSON.stringify(result, null, 2);
+        setHexStatus('video', `Rendered · ${Math.round(result.durationSeconds)}s video`, true);
+      } catch (err) {
+        out.textContent = 'Render failed: ' + err.message;
+      } finally { unsubscribe(); }
+    });
+
+    // --- Podcast: paste, produce episode, log to Library --------------------
+    async function refreshPodcastVoices() {
+      const provider = document.getElementById('podcastProviderSelect').value;
+      const voices = await window.nbAPI.listVoices(provider);
+      document.getElementById('podcastVoiceSelect').innerHTML = voices.map(v => `<option value="${v.id}">${v.label}</option>`).join('');
+    }
+    document.getElementById('podcastProviderSelect').addEventListener('change', refreshPodcastVoices);
+
+    document.getElementById('btnProduceEpisode').addEventListener('click', async () => {
+      const out = document.getElementById('podcastOutput');
+      const text = document.getElementById('podcastScriptPaste').value.trim();
+      const title = document.getElementById('episodeTitleInput').value.trim() || 'Untitled episode';
+      if (!text) { out.textContent = 'Paste a script first.'; return; }
+      const provider = document.getElementById('podcastProviderSelect').value;
+      const voice = document.getElementById('podcastVoiceSelect').value;
+      out.textContent = 'Synthesizing episode…';
+      try {
+        const result = await window.nbAPI.generate('podcast-narration', { text, provider, voice, fileName: title.replace(/\W+/g, '-').toLowerCase() });
+        await window.NotebookDB.addMedia(currentNotebook.id, {
+          type: 'podcast', title, filePath: result.filePath, durationSeconds: result.durationSeconds,
+        });
+        out.textContent = JSON.stringify(result, null, 2);
+        setHexStatus('audio', `Produced · ${Math.round(result.durationSeconds)}s episode`, true);
+      } catch (err) {
+        out.textContent = 'Production failed: ' + err.message;
+      }
+    });
+
+    // --- Mind map ----------------------------------------------------------
+    const mindmapEl = document.getElementById('mindmap');
+    const expansionPanel = document.getElementById('expansionPanel');
+    const expansionTitle = document.getElementById('expansionTitle');
+    const expansionFlag = document.getElementById('expansionFlag');
+    const expansionBody = document.getElementById('expansionBody');
+    let currentExpansion = null;
+
+    function renderMindMapNode(node, breadcrumb, isRoot) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'mm-node' + (isRoot ? ' mm-root' : '');
+      const labelEl = document.createElement('span');
+      labelEl.className = 'mm-node-label';
+      labelEl.textContent = node.label;
+      labelEl.addEventListener('click', () => selectNode(node, breadcrumb, labelEl));
+      wrapper.appendChild(labelEl);
+      node.children.forEach((child) => {
+        const childBreadcrumb = breadcrumb ? `${breadcrumb} > ${node.label}` : node.label;
+        wrapper.appendChild(renderMindMapNode(child, childBreadcrumb, false));
+      });
+      return wrapper;
+    }
+
+    function renderMindMap(tree, nodeCount) {
+      mindmapEl.innerHTML = '';
+      mindmapEl.appendChild(renderMindMapNode(tree, '', true));
+      setHexStatus('mindmap', `Generated · ${nodeCount} topics`, true);
+    }
+
+    async function selectNode(node, breadcrumb, labelEl) {
+      document.querySelectorAll('.mm-node-label.selected').forEach(el => el.classList.remove('selected'));
+      labelEl.classList.add('selected');
+      expansionPanel.style.display = 'block';
+      expansionTitle.textContent = node.label;
+      expansionFlag.textContent = 'Generating…';
+      expansionBody.textContent = '';
+      try {
+        let expansion;
+        const groundingText = await sourcesText();
+        if (window.puter && window.puter.ai) {
+          const { system, user } = await window.nbAPI.buildTopicExpansionPrompt({ nodeLabel: node.label, breadcrumb, sourcesText: groundingText });
+          const response = await window.puter.ai.chat(
+            [{ role: 'system', content: system }, { role: 'user', content: user }], { model: 'gpt-4o-mini' }
+          );
+          const rawText = typeof response === 'string' ? response : response?.message?.content ?? '';
+          expansion = await window.nbAPI.submitTopicExpansion(rawText);
+        } else {
+          const creds = promptOpenAICreds();
+          if (!creds) { expansionFlag.textContent = 'Cancelled.'; return; }
+          expansion = await window.nbAPI.generate('topic-expansion', {
+            nodeLabel: node.label, breadcrumb, sourcesText: groundingText, provider: 'openai-compatible', ...creds,
+          });
+        }
+        currentExpansion = { ...expansion, nodeLabel: node.label };
+        expansionFlag.innerHTML = expansion.basedOnSources
+          ? '<span class="flag-grounded">✓ Based entirely on your sources</span>'
+          : `<span class="flag-extended">⚠ Extends beyond your sources — ${expansion.extensionNote}</span>`;
+        expansionBody.textContent = expansion.body;
+      } catch (err) { expansionFlag.textContent = 'Failed: ' + err.message; }
+    }
+
+    document.getElementById('btnAddToSources').addEventListener('click', async () => {
+      if (!currentExpansion) return;
+      await window.NotebookDB.addSource(currentNotebook.id, {
+        type: 'generated-from-mindmap', title: currentExpansion.title, text: currentExpansion.body,
+        basedOnSources: currentExpansion.basedOnSources, extensionNote: currentExpansion.extensionNote,
+        derivedFromNode: currentExpansion.nodeLabel,
+      });
+      await refreshSourcesList();
+      expansionPanel.style.display = 'none';
+    });
+
+    // Mind map -> Script Writer: hand off the clicked topic as the
+    // script's focus. Grounding still comes from checked sources, same
+    // as everywhere else — this only sets what to write ABOUT.
+    document.getElementById('btnSendToScriptWriter').addEventListener('click', () => {
+      if (!currentExpansion) return;
+      document.getElementById('swTopic').value = currentExpansion.nodeLabel;
+      openPanel('scriptwriter');
+    });
+
+    document.getElementById('btnMindMapPuter').addEventListener('click', async () => {
+      mindmapEl.textContent = 'Building prompt…';
+      try {
+        const { system, user } = await window.nbAPI.buildMindMapPrompt({ topic: 'Test topic', sourcesText: await sourcesText() });
+        mindmapEl.textContent = 'Calling Puter…';
+        const response = await window.puter.ai.chat(
+          [{ role: 'system', content: system }, { role: 'user', content: user }], { model: 'gpt-4o-mini' }
+        );
+        const rawText = typeof response === 'string' ? response : response?.message?.content ?? '';
+        const { tree, nodeCount } = await window.nbAPI.submitMindMap(rawText);
+        renderMindMap(tree, nodeCount);
+      } catch (err) { mindmapEl.textContent = 'Puter path failed: ' + err.message; }
+    });
+
+    document.getElementById('btnMindMapOpenAI').addEventListener('click', async () => {
+      const creds = promptOpenAICreds();
+      if (!creds) return;
+      mindmapEl.textContent = 'Calling OpenAI-compatible endpoint…';
+      try {
+        const { tree, nodeCount } = await window.nbAPI.generate('mind-map', { topic: 'Test topic', sourcesText: await sourcesText(), provider: 'openai-compatible', ...creds });
+        renderMindMap(tree, nodeCount);
+      } catch (err) { mindmapEl.textContent = 'OpenAI-compatible path failed: ' + err.message; }
+    });
+
+    // --- Library (center hex) -----------------------------------------------
+    async function renderLibrary() {
+      const listEl = document.getElementById('mediaList');
+      const media = await window.NotebookDB.listMedia(currentNotebook.id);
+      if (media.length === 0) {
+        listEl.innerHTML = '<em>Nothing produced yet — produce a podcast episode to see it here.</em>';
+        return;
+      }
+      listEl.innerHTML = '';
+      media.sort((a, b) => b.createdAt - a.createdAt).forEach((item) => {
+        const row = document.createElement('div');
+        row.className = 'media-row';
+        const info = document.createElement('div');
+        const title = document.createElement('div');
+        title.className = 'media-title';
+        title.textContent = (item.type === 'video' ? '🎬 ' : '🎙️ ') + item.title;
+        const meta = document.createElement('div');
+        meta.className = 'media-meta';
+        meta.textContent = `${item.type} · ${Math.round(item.durationSeconds)}s · ${new Date(item.createdAt).toLocaleString()}`;
+        info.appendChild(title); info.appendChild(meta);
+        const actions = document.createElement('div');
+        actions.className = 'media-actions';
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'danger';
+        deleteBtn.textContent = 'Delete';
+        deleteBtn.addEventListener('click', async () => {
+          await window.NotebookDB.deleteMedia(item.id);
+          renderLibrary();
+        });
+        actions.appendChild(deleteBtn);
+        row.appendChild(info); row.appendChild(actions);
+        listEl.appendChild(row);
+      });
+    }
+
+    // --- Launch Pad -----------------------------------------------------------
+    async function refreshLaunchpadMedia() {
+      const media = await window.NotebookDB.listMedia(currentNotebook.id);
+      const select = document.getElementById('publishMedia');
+      if (media.length === 0) {
+        select.innerHTML = '<option value="">No finished media yet — produce a podcast episode first</option>';
+        setHexStatus('launchpad', 'No media yet', false);
+        return;
+      }
+      select.innerHTML = media.map(m => `<option value="${m.id}">${m.type === 'video' ? '🎬' : '🎙️'} ${m.title} (${Math.round(m.durationSeconds)}s)</option>`).join('');
+      setHexStatus('launchpad', `${media.length} item(s) ready to publish`, true);
+      select.dataset.mediaJson = JSON.stringify(media);
+    }
+
+    document.getElementById('btnPublish').addEventListener('click', async () => {
+      const select = document.getElementById('publishMedia');
+      const target = document.getElementById('publishTarget').value;
+      const out = document.getElementById('publishOutput');
+      const media = JSON.parse(select.dataset.mediaJson || '[]');
+      const chosen = media.find(m => m.id === select.value);
+      try {
+        await window.nbAPI.publish(target, chosen ? chosen.filePath : null);
+      } catch (err) {
+        out.textContent = 'publish() not implemented yet: ' + err.message;
+      }
+    });
+
+    // --- Boot --------------------------------------------------------------
+    (async function boot() {
+      currentNotebook = await window.NotebookDB.getOrCreateDefaultNotebook();
+      await refreshSourcesList();
+      await refreshVoices();
+      await refreshPodcastVoices();
+      await refreshLaunchpadMedia();
+    })();
+  </script>
+</body>
+</html>

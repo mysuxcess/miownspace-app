@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Notebook — miownspace</title>
+<link rel="stylesheet" href="notebook.css">
+</head>
+<body>
+<div id="nb-err-banner" class="nb-err hidden"></div>
+<div id="app" class="nb-app">
+
+  <!-- ===== Header ===== -->
+  <header class="nb-header">
+    <div class="nb-title-group">
+      <span class="nb-mark">◆</span>
+      <div class="nb-sel">
+        <span id="nb-title" class="nb-title">Notebook</span>
+        <div id="nb-title-caret" class="nb-caret">▾</div>
+        <div id="nb-notebook-menu" class="nb-menu hidden"></div>
+      </div>
+    </div>
+    <div class="nb-actions">
+      <button id="nb-new-notebook" class="nb-btn nb-btn-ghost" title="New notebook">＋ Create notebook</button>
+      <button id="nb-notes-toggle" class="nb-btn nb-btn-ghost" title="Notes">🗒️ Notes<span id="nb-notes-count" class="nb-count"></span></button>
+      <button id="nb-export" class="nb-btn nb-btn-ghost" title="Export notebook">⭳ Export</button>
+      <button id="nb-settings" class="nb-btn nb-btn-ghost" title="Settings">⚙</button>
+    </div>
+  </header>
+
+  <!-- ===== Body: 3 panels ===== -->
+  <div class="nb-cols">
+
+    <!-- LEFT: SOURCES -->
+    <section class="nb-col nb-col-sources">
+      <div class="nb-col-head">
+        <h2 class="nb-col-title">Sources</h2>
+      </div>
+      <div class="nb-sources-scroll">
+        <button id="nb-add-source-btn" class="nb-block-btn">＋ Add sources</button>
+
+        <div id="nb-callout" class="nb-callout" title="Click to add a source">
+          <div class="nb-callout-row">
+            <span class="nb-ico">🌐</span>
+            <span class="nb-ico">⚗</span>
+            <span class="nb-search-mini">🔍</span>
+          </div>
+          <div class="nb-callout-label">Click to add a source — paste text, upload, or a URL</div>
+        </div>
+        <div id="nb-add-source-panel" class="hidden">
+          <div class="nb-src-row">
+            <input id="nb-src-url" class="nb-input nb-grow" placeholder="Past a URL (web page)…" type="url">
+            <button id="nb-src-url-add" class="nb-btn nb-btn-gold">Add URL</button>
+          </div>
+          <div class="nb-src-or"><span>— or paste text —</span></div>
+          <textarea id="nb-src-paste" rows="3" class="nb-input" placeholder="Paste source text, article, or notes…"></textarea>
+          <div class="nb-src-row">
+            <label class="nb-file-label"><input type="file" id="nb-src-file" multiple accept=".txt,.md,.csv,.json" hidden><span>📎 Upload file</span></label>
+            <button id="nb-src-add" class="nb-btn">Add text</button>
+          </div>
+          <div id="nb-src-status" class="nb-status"></div>
+        </div>
+
+        <div class="nb-select-all">
+          <label class="nb-check"><input type="checkbox" id="nb-src-select-all"><span class="nb-cb"></span></label>
+          <span class="nb-selall-label">Select all</span>
+        </div>
+
+        <ul id="nb-sources" class="nb-src-list"></ul>
+      </div>
+    </section>
+
+    <!-- CENTER: CHAT -->
+    <section class="nb-col nb-col-chat">
+      <div class="nb-col-head">
+        <h2 class="nb-col-title">Chat</h2>
+      </div>
+      <div id="nb-chat" class="nb-chat">
+        <div id="nb-chat-empty" class="nb-chat-empty">
+          <p>Ask anything about your sources.</p>
+        </div>
+      </div>
+      <div class="nb-composer">
+        <textarea id="nb-question" rows="1" class="nb-composer-input" placeholder="Ask a question or create something"></textarea>
+        <div class="nb-composer-bar">
+          <span id="nb-src-used" class="nb-src-used">0 sources</span>
+          <button id="nb-noai-chip" class="nb-noai hidden" title="Sign in to Puter (free, no API key) or add a key">⚠ AI off — sign in to Puter</button>
+          <span id="nb-ask-status" class="nb-status nb-inline"></span>
+          <button id="nb-send" class="nb-send" title="Send">➤</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: STUDIO -->
+    <section class="nb-col nb-col-studio">
+      <div class="nb-col-head">
+        <h2 class="nb-col-title">Studio</h2>
+      </div>
+      <div id="nb-studio" class="nb-studio"></div>
+    </section>
+
+  </div>
+</div>
+
+<!-- ===== Notes drawer ===== -->
+<div id="nb-notes-drawer" class="nb-drawer hidden">
+  <div class="nb-drawer-head">
+    <h2 class="nb-col-title">Notes</h2>
+    <button id="nb-notes-close" class="nb-btn nb-btn-ghost">✕</button>
+  </div>
+  <div class="nb-drawer-body">
+    <div class="nb-note-toolbar">
+      <input id="nb-note-search" class="nb-input nb-grow" placeholder="Search notes…">
+      <button id="nb-note-new" class="nb-btn nb-btn-gold">＋ New note</button>
+    </div>
+    <div id="nb-notes-list" class="nb-notes-list"></div>
+  </div>
+</div>
+
+<!-- ===== Note editor modal ===== -->
+<div id="nb-editor-modal" class="nb-modal hidden">
+  <div class="nb-modal-card">
+    <div class="nb-modal-head">
+      <input id="nb-note-title" class="nb-input nb-title-input" placeholder="Note title" autocomplete="off">
+      <button class="nb-btn nb-btn-ghost" id="nb-editor-close">✕</button>
+    </div>
+    <div class="nb-modal-body">
+      <textarea id="nb-note-body" class="nb-input nb-note-body" placeholder="Write your note…"></textarea>
+      <div id="nb-editor-status" class="nb-status"></div>
+    </div>
+    <div class="nb-modal-foot">
+      <button class="nb-btn nb-btn-danger" id="nb-editor-delete">Delete</button>
+      <button class="nb-btn nb-btn-gold" id="nb-editor-save">Save note</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Settings modal ===== -->
+<div id="nb-settings-modal" class="nb-modal hidden">
+  <div class="nb-modal-card">
+    <div class="nb-modal-head">
+      <h2 class="nb-col-title">Settings</h2>
+      <button class="nb-btn nb-btn-ghost" id="nb-settings-close">✕</button>
+    </div>
+    <div class="nb-modal-body">
+      <div class="nb-field"><span>AI Base URL (OpenAI-compatible)</span>
+        <input id="set-base-url" class="nb-input" placeholder="https://api.openai.com/v1">
+      </div>
+      <div class="nb-field"><span>API Key</span>
+        <input id="set-api-key" class="nb-input" type="password" placeholder="sk-…" autocomplete="off">
+      </div>
+      <div class="nb-field"><span>Model</span>
+        <input id="set-model" class="nb-input" placeholder="gpt-4o-mini">
+      </div>
+      <p class="nb-help">By default AI runs through <b>Puter</b> (free — you sign in on first use, no API key). To use your own provider instead, paste an OpenAI-compatible Base URL + API key (Gemini, Groq, OpenAI…) below. Answers are grounded in your selected sources and stored only on this device.</p>
+      <button id="nb-settings-save" class="nb-btn nb-btn-gold">Save</button>
+      <div id="nb-settings-status" class="nb-status"></div>
+      <div class="nb-sep"></div>
+      <div class="nb-settings-row">
+        <button id="nb-export-json" class="nb-btn">Export JSON</button>
+        <button id="nb-export-md" class="nb-btn">Export Markdown</button>
+        <label class="nb-file-label"><input type="file" id="nb-import" accept=".json" hidden><span>Import JSON</span></label>
+        <button id="nb-wipe" class="nb-btn nb-btn-danger">Erase all</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Video picker modal ===== -->
+<div id="nb-video-modal" class="nb-modal hidden">
+  <div class="nb-modal-card">
+    <div class="nb-modal-head">
+      <h2 class="nb-col-title">Generate Video</h2>
+      <button class="nb-btn nb-btn-ghost" id="nb-video-close" title="Close">✕</button>
+    </div>
+    <div class="nb-modal-body">
+      <p class="nb-help">Pick a topic and style from your sources — the video is written and rendered around your choice.</p>
+      <div class="nb-field"><span>Topic (from your sources)</span>
+        <select id="nb-video-topic" class="nb-input"><option value="">Loading topics…</option></select>
+      </div>
+      <div class="nb-field"><span>Style</span>
+        <select id="nb-video-style" class="nb-input">
+          <option>Explainer</option>
+          <option>Educational</option>
+          <option>Documentary</option>
+          <option>News Report</option>
+          <option>Storytelling</option>
+          <option>Investor Update</option>
+          <option>How-To Guide</option>
+        </select>
+      </div>
+      <div class="nb-field"><span>Voice</span>
+        <select id="nb-video-voice" class="nb-input">
+          <option value="en-US-AriaNeural">Aria (US, warm)</option>
+          <option value="en-US-JennyNeural">Jenny (US, clear)</option>
+          <option value="en-US-GuyNeural">Guy (US, deep)</option>
+          <option value="en-US-ChristopherNeural">Christopher (US, authoritative)</option>
+          <option value="en-GB-SoniaNeural">Sonia (UK)</option>
+          <option value="en-AU-NatashaNeural">Natasha (AU)</option>
+        </select>
+      </div>
+      <div class="nb-field"><span>Target length</span>
+        <select id="nb-video-duration" class="nb-input">
+          <option value="auto">Auto (from the topic)</option>
+          <option value="5">~5 minutes</option>
+          <option value="8">~8 minutes</option>
+          <option value="12">~12 minutes</option>
+        </select>
+      </div>
+      <div class="nb-field"><span>Resolution</span>
+        <select id="nb-video-res" class="nb-input">
+          <option value="1080">1080p (best quality — slower)</option>
+          <option value="720">720p (much faster)</option>
+        </select>
+      </div>
+      <div class="nb-field"><span>Frame rate</span>
+        <select id="nb-video-fps" class="nb-input">
+          <option value="30">30 fps</option>
+          <option value="24">24 fps (faster)</option>
+        </select>
+      </div>
+      <div id="nb-video-progress-wrap" class="nb-progress hidden">
+        <div class="nb-progress-bar"><div class="nb-progress-fill" id="nb-video-progress-fill"></div></div>
+        <div class="nb-progress-label" id="nb-video-progress-label">Waiting…</div>
+      </div>
+      <div id="nb-video-status" class="nb-status"></div>
+    </div>
+    <div class="nb-modal-foot">
+      <button class="nb-btn nb-btn-gold" id="nb-video-go">Generate video</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Review & Publish modal ===== -->
+<div id="nb-review-modal" class="nb-modal hidden">
+  <div class="nb-modal-card">
+    <div class="nb-modal-head">
+      <h2 class="nb-col-title">Review &amp; Publish</h2>
+      <button class="nb-btn nb-btn-ghost" id="nb-review-close" title="Close">✕</button>
+    </div>
+    <div class="nb-modal-body">
+      <div id="nb-review-info" class="nb-review-info"></div>
+      <div class="nb-review-actions">
+        <button id="nb-review-play" class="nb-btn">▶ Play video</button>
+        <button id="nb-review-folder" class="nb-btn">📂 Show file</button>
+        <button id="nb-review-copy" class="nb-btn">📋 Copy path</button>
+        <button id="nb-review-regen" class="nb-btn nb-btn-ghost">↻ Regenerate</button>
+      </div>
+      <div class="nb-review-actions">
+        <div class="nb-field" style="flex:1;margin-bottom:0"><span>Upload to</span>
+          <select id="nb-upload-platform" class="nb-input">
+            <option value="youtube">YouTube</option>
+            <option value="vimeo">Vimeo</option>
+            <option value="dailymotion">Dailymotion</option>
+            <option value="local">Keep locally</option>
+          </select>
+        </div>
+      </div>
+      <button id="nb-upload-go" class="nb-btn nb-btn-gold" style="width:100%;margin-top:10px">🚀 Publish</button>
+      <div id="nb-upload-status" class="nb-status"></div>
+      <p class="nb-help">Publishing opens the platform's upload page (sign in there) and reveals your video file so you can drop it in. Fully-automated upload to YouTube/Vimeo can be enabled by linking your account.</p>
+    </div>
+  </div>
+</div>
+
+<script src="https://js.puter.com/v2/"></script>
+<script src="notebook.js"></script>
+</body>
+</html>

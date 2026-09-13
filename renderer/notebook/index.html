@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Notebook</title>
+  <style>
+    body {
+      font-family: -apple-system, sans-serif;
+      background: #0b0b0d;
+      color: #e8e6e1;
+      min-height: 100vh;
+      margin: 0;
+      padding: 24px;
+    }
+    #status { max-width: 900px; margin: 0 auto; }
+    .ok { color: #c9a24b; }
+    .fail { color: #d9534f; }
+    textarea { width: 100%; height: 90px; background: #17171a; color: #e8e6e1; border: 1px solid #333; }
+    input[type="text"] { background: #17171a; color: #e8e6e1; border: 1px solid #333; padding: 6px; width: 240px; }
+    button { background: #c9a24b; border: none; padding: 8px 16px; cursor: pointer; margin: 4px 4px 4px 0; }
+    button.secondary { background: #333; color: #e8e6e1; }
+    button.danger { background: #7a2f2f; color: #e8e6e1; }
+    select { padding: 6px; margin: 4px 4px 4px 0; }
+    pre { text-align: left; background: #17171a; padding: 12px; overflow: auto; max-height: 260px; }
+    hr { border: none; border-top: 1px solid #222; margin: 28px 0; }
+
+    /* --- Sources panel --- */
+    #sourcesList { margin: 8px 0; }
+    .source-row {
+      display: flex; align-items: flex-start; gap: 8px;
+      padding: 6px 0; border-bottom: 1px solid #1c1c1f;
+    }
+    .source-row .source-title { font-weight: bold; }
+    .source-row .source-meta { font-size: 0.8em; opacity: 0.65; }
+    .source-row .source-actions { margin-left: auto; }
+
+    /* --- Mind map tree --- */
+    #mindmap { margin-top: 12px; }
+    .mm-node { margin: 2px 0 2px 18px; }
+    .mm-node-label {
+      cursor: pointer; padding: 4px 8px; border-radius: 4px;
+      display: inline-block; border: 1px solid #333;
+    }
+    .mm-node-label:hover { border-color: #c9a24b; }
+    .mm-node-label.selected { background: #c9a24b; color: #0b0b0d; }
+    .mm-root > .mm-node-label { font-weight: bold; font-size: 1.1em; }
+
+    #expansionPanel { margin-top: 16px; border: 1px solid #333; padding: 12px; display: none; }
+    .flag-grounded { color: #7ec97e; }
+    .flag-extended { color: #e0a83a; }
+  </style>
+  <!-- Puter.js — browser-only SDK, must be loaded here, not in main process -->
+  <script src="https://js.puter.com/v2/"></script>
+</head>
+<body>
+  <div id="status">
+    <h1>Notebook foundation is live</h1>
+    <p id="bridge-check">Checking nbAPI bridge…</p>
+
+    <h2>Sources</h2>
+    <p>Persisted in IndexedDB (persist:notebook partition — survives restarts).
+       Checked sources are what grounds every Studio generation below.</p>
+    <div>
+      <input type="text" id="sourceTitleInput" placeholder="Source title" />
+      <button id="btnAddPastedSource">Add pasted text as source</button>
+    </div>
+    <textarea id="sourcePasteInput" placeholder="Paste text to add as a source…"></textarea>
+    <div id="sourcesList"><em>Loading sources…</em></div>
+
+    <hr />
+
+    <h2>Script generation</h2>
+    <p>Grounded in whichever sources are checked above.</p>
+    <div>
+      <button id="btnPuter">Generate script via Puter</button>
+      <button id="btnOpenAI">Generate script via OpenAI-compatible</button>
+    </div>
+    <pre id="output">(no output yet)</pre>
+
+    <h2>Narration</h2>
+    <p>Uses whichever script was last generated above.</p>
+    <div>
+      <select id="providerSelect">
+        <option value="edge-tts">edge-tts</option>
+        <option value="kokoro">Kokoro-82M (requires local setup)</option>
+      </select>
+      <select id="voiceSelect"></select>
+      <button id="btnNarrate">Generate narration</button>
+    </div>
+    <pre id="narrationOutput">(no output yet)</pre>
+
+    <h2>Mind map</h2>
+    <p>Grounded in the same checked sources. Click any node to generate the full explanation behind it.</p>
+    <div>
+      <button id="btnMindMapPuter">Generate mind map via Puter</button>
+      <button id="btnMindMapOpenAI">Generate mind map via OpenAI-compatible</button>
+    </div>
+    <div id="mindmap"></div>
+
+    <div id="expansionPanel">
+      <h3 id="expansionTitle"></h3>
+      <p id="expansionFlag"></p>
+      <div id="expansionBody" style="white-space: pre-wrap;"></div>
+      <button id="btnAddToSources" class="secondary">Add to Sources</button>
+    </div>
+  </div>
+
+  <script src="db.js"></script>
+  <script>
+    // --- Bridge sanity check ---------------------------------------------
+    const bridgeEl = document.getElementById('bridge-check');
+    if (window.nbAPI && typeof window.nbAPI.generate === 'function') {
+      bridgeEl.textContent = 'nbAPI bridge: connected';
+      bridgeEl.className = 'ok';
+    } else {
+      bridgeEl.textContent = 'nbAPI bridge: NOT FOUND — check preload path';
+      bridgeEl.className = 'fail';
+    }
+
+    let currentNotebook = null;
+    let lastValidatedScript = null;
+
+    // --- Sources: init + list rendering -----------------------------------
+    async function refreshSourcesList() {
+      const listEl = document.getElementById('sourcesList');
+      const sources = await window.NotebookDB.listSources(currentNotebook.id);
+
+      if (sources.length === 0) {
+        listEl.innerHTML = '<em>No sources yet — add one above.</em>';
+        return;
+      }
+
+      listEl.innerHTML = '';
+      sources.forEach((source) => {
+        const row = document.createElement('div');
+        row.className = 'source-row';
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = source.selected;
+        checkbox.addEventListener('change', async () => {
+          await window.NotebookDB.updateSource(source.id, { selected: checkbox.checked });
+        });
+
+        const info = document.createElement('div');
+        const title = document.createElement('div');
+        title.className = 'source-title';
+        title.textContent = source.title;
+        const meta = document.createElement('div');
+        meta.className = 'source-meta';
+        meta.textContent = source.type
+          + (source.basedOnSources === false ? ' · extends beyond sources' : '')
+          + ' · ' + new Date(source.createdAt).toLocaleString();
+        info.appendChild(title);
+        info.appendChild(meta);
+
+        const actions = document.createElement('div');
+        actions.className = 'source-actions';
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'danger';
+        deleteBtn.textContent = 'Delete';
+        deleteBtn.addEventListener('click', async () => {
+          await window.NotebookDB.deleteSource(source.id);
+          refreshSourcesList();
+        });
+        actions.appendChild(deleteBtn);
+
+        row.appendChild(checkbox);
+        row.appendChild(info);
+        row.appendChild(actions);
+        listEl.appendChild(row);
+      });
+    }
+
+    document.getElementById('btnAddPastedSource').addEventListener('click', async () => {
+      const title = document.getElementById('sourceTitleInput').value.trim() || 'Untitled source';
+      const text = document.getElementById('sourcePasteInput').value.trim();
+      if (!text) return;
+      await window.NotebookDB.addSource(currentNotebook.id, { type: 'pasted-text', title, text });
+      document.getElementById('sourceTitleInput').value = '';
+      document.getElementById('sourcePasteInput').value = '';
+      refreshSourcesList();
+    });
+
+    // Grounding text used by every generation call below — this is the
+    // real "selected sources drive grounding" behavior, not a stand-in.
+    async function sourcesText() {
+      const text = await window.NotebookDB.getSelectedSourcesText(currentNotebook.id);
+      return text || '(no sources selected)';
+    }
+
+    function promptOpenAICreds() {
+      const baseUrl = prompt('Base URL (e.g. https://api.openai.com/v1)');
+      const apiKey = prompt('API key');
+      const model = prompt('Model (e.g. gpt-4o-mini)');
+      if (!baseUrl || !apiKey || !model) return null;
+      return { baseUrl, apiKey, model };
+    }
+
+    // --- Script: Puter path ------------------------------------------------
+    document.getElementById('btnPuter').addEventListener('click', async () => {
+      const output = document.getElementById('output');
+      output.textContent = 'Building prompt…';
+      try {
+        const promptOpts = {
+          topic: 'Test topic', style: 'documentary', targetLengthMinutes: 5,
+          sourcesText: await sourcesText(),
+        };
+        const { system, user } = await window.nbAPI.buildScriptPrompt(promptOpts);
+        output.textContent = 'Calling Puter…';
+        const response = await window.puter.ai.chat(
+          [{ role: 'system', content: system }, { role: 'user', content: user }],
+          { model: 'gpt-4o-mini' }
+        );
+        const rawText = typeof response === 'string' ? response : response?.message?.content ?? '';
+        output.textContent = 'Validating with main process…';
+        const validated = await window.nbAPI.submitScript(rawText, promptOpts.targetLengthMinutes);
+        output.textContent = JSON.stringify(validated, null, 2);
+        lastValidatedScript = validated.script;
+      } catch (err) {
+        output.textContent = 'Puter path failed: ' + err.message;
+      }
+    });
+
+    // --- Script: OpenAI-compatible path -------------------------------------
+    document.getElementById('btnOpenAI').addEventListener('click', async () => {
+      const output = document.getElementById('output');
+      const creds = promptOpenAICreds();
+      if (!creds) return;
+      output.textContent = 'Calling OpenAI-compatible endpoint…';
+      try {
+        const result = await window.nbAPI.generate('video-script', {
+          topic: 'Test topic', style: 'documentary', targetLengthMinutes: 5,
+          sourcesText: await sourcesText(), provider: 'openai-compatible', ...creds,
+        });
+        output.textContent = JSON.stringify(result, null, 2);
+        lastValidatedScript = result.script;
+      } catch (err) {
+        output.textContent = 'OpenAI-compatible path failed: ' + err.message;
+      }
+    });
+
+    // --- Narration -----------------------------------------------------------
+    async function refreshVoices() {
+      const provider = document.getElementById('providerSelect').value;
+      const voices = await window.nbAPI.listVoices(provider);
+      const select = document.getElementById('voiceSelect');
+      select.innerHTML = voices.map(v => `<option value="${v.id}">${v.label}</option>`).join('');
+    }
+    document.getElementById('providerSelect').addEventListener('change', refreshVoices);
+
+    document.getElementById('btnNarrate').addEventListener('click', async () => {
+      const narrationOutput = document.getElementById('narrationOutput');
+      if (!lastValidatedScript) {
+        narrationOutput.textContent = 'Generate a script first — narration needs validated slides.';
+        return;
+      }
+      const provider = document.getElementById('providerSelect').value;
+      const voice = document.getElementById('voiceSelect').value;
+      const unsubscribe = window.nbAPI.onProgress((payload) => {
+        narrationOutput.textContent = 'Progress: ' + JSON.stringify(payload);
+      });
+      try {
+        const result = await window.nbAPI.generate('narration', { script: lastValidatedScript, provider, voice });
+        narrationOutput.textContent = JSON.stringify(result, null, 2);
+      } catch (err) {
+        narrationOutput.textContent = 'Narration failed: ' + err.message;
+      } finally {
+        unsubscribe();
+      }
+    });
+
+    // --- Mind map --------------------------------------------------------
+    const mindmapEl = document.getElementById('mindmap');
+    const expansionPanel = document.getElementById('expansionPanel');
+    const expansionTitle = document.getElementById('expansionTitle');
+    const expansionFlag = document.getElementById('expansionFlag');
+    const expansionBody = document.getElementById('expansionBody');
+    let currentExpansion = null;
+
+    function renderMindMapNode(node, breadcrumb, isRoot) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'mm-node' + (isRoot ? ' mm-root' : '');
+      const labelEl = document.createElement('span');
+      labelEl.className = 'mm-node-label';
+      labelEl.textContent = node.label;
+      labelEl.addEventListener('click', () => selectNode(node, breadcrumb, labelEl));
+      wrapper.appendChild(labelEl);
+      node.children.forEach((child) => {
+        const childBreadcrumb = breadcrumb ? `${breadcrumb} > ${node.label}` : node.label;
+        wrapper.appendChild(renderMindMapNode(child, childBreadcrumb, false));
+      });
+      return wrapper;
+    }
+
+    function renderMindMap(tree) {
+      mindmapEl.innerHTML = '';
+      mindmapEl.appendChild(renderMindMapNode(tree, '', true));
+    }
+
+    async function selectNode(node, breadcrumb, labelEl) {
+      document.querySelectorAll('.mm-node-label.selected').forEach(el => el.classList.remove('selected'));
+      labelEl.classList.add('selected');
+      expansionPanel.style.display = 'block';
+      expansionTitle.textContent = node.label;
+      expansionFlag.textContent = 'Generating…';
+      expansionBody.textContent = '';
+
+      try {
+        let expansion;
+        const groundingText = await sourcesText();
+        if (window.puter && window.puter.ai) {
+          const { system, user } = await window.nbAPI.buildTopicExpansionPrompt({
+            nodeLabel: node.label, breadcrumb, sourcesText: groundingText,
+          });
+          const response = await window.puter.ai.chat(
+            [{ role: 'system', content: system }, { role: 'user', content: user }],
+            { model: 'gpt-4o-mini' }
+          );
+          const rawText = typeof response === 'string' ? response : response?.message?.content ?? '';
+          expansion = await window.nbAPI.submitTopicExpansion(rawText);
+        } else {
+          const creds = promptOpenAICreds();
+          if (!creds) { expansionFlag.textContent = 'Cancelled.'; return; }
+          expansion = await window.nbAPI.generate('topic-expansion', {
+            nodeLabel: node.label, breadcrumb, sourcesText: groundingText,
+            provider: 'openai-compatible', ...creds,
+          });
+        }
+
+        currentExpansion = { ...expansion, nodeLabel: node.label };
+        expansionFlag.innerHTML = expansion.basedOnSources
+          ? '<span class="flag-grounded">✓ Based entirely on your sources</span>'
+          : `<span class="flag-extended">⚠ Extends beyond your sources — ${expansion.extensionNote}</span>`;
+        expansionBody.textContent = expansion.body;
+      } catch (err) {
+        expansionFlag.textContent = 'Failed: ' + err.message;
+      }
+    }
+
+    document.getElementById('btnAddToSources').addEventListener('click', async () => {
+      if (!currentExpansion) return;
+      await window.NotebookDB.addSource(currentNotebook.id, {
+        type: 'generated-from-mindmap',
+        title: currentExpansion.title,
+        text: currentExpansion.body,
+        basedOnSources: currentExpansion.basedOnSources,
+        extensionNote: currentExpansion.extensionNote,
+        derivedFromNode: currentExpansion.nodeLabel,
+      });
+      await refreshSourcesList();
+      expansionPanel.style.display = 'none';
+    });
+
+    document.getElementById('btnMindMapPuter').addEventListener('click', async () => {
+      mindmapEl.textContent = 'Building prompt…';
+      try {
+        const { system, user } = await window.nbAPI.buildMindMapPrompt({
+          topic: 'Test topic', sourcesText: await sourcesText(),
+        });
+        mindmapEl.textContent = 'Calling Puter…';
+        const response = await window.puter.ai.chat(
+          [{ role: 'system', content: system }, { role: 'user', content: user }],
+          { model: 'gpt-4o-mini' }
+        );
+        const rawText = typeof response === 'string' ? response : response?.message?.content ?? '';
+        const { tree } = await window.nbAPI.submitMindMap(rawText);
+        renderMindMap(tree);
+      } catch (err) {
+        mindmapEl.textContent = 'Puter path failed: ' + err.message;
+      }
+    });
+
+    document.getElementById('btnMindMapOpenAI').addEventListener('click', async () => {
+      const creds = promptOpenAICreds();
+      if (!creds) return;
+      mindmapEl.textContent = 'Calling OpenAI-compatible endpoint…';
+      try {
+        const { tree } = await window.nbAPI.generate('mind-map', {
+          topic: 'Test topic', sourcesText: await sourcesText(),
+          provider: 'openai-compatible', ...creds,
+        });
+        renderMindMap(tree);
+      } catch (err) {
+        mindmapEl.textContent = 'OpenAI-compatible path failed: ' + err.message;
+      }
+    });
+
+    // --- Boot --------------------------------------------------------------
+    (async function boot() {
+      currentNotebook = await window.NotebookDB.getOrCreateDefaultNotebook();
+      await refreshSourcesList();
+      await refreshVoices();
+    })();
+  </script>
+</body>
+</html>

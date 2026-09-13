@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0">
+<!-- Exact replica of how browser.js creates the notebook webview -->
+<webview
+  id="wv"
+  style="width:100%;height:100%"
+  src="file:///C:/Users/Administrator/.gemini/antigravity/scratch/my-own-space/src/pages/notebook.html"
+  partition="persist:notebook"
+  preload="C:\Users\Administrator\.gemini\antigravity\scratch\my-own-space\src\preload\nb-preload.js"
+  allowpopups></webview>
+<script>
+  const wv = document.getElementById('wv');
+  wv.addEventListener('did-fail-load', (e) => console.log('EV|did-fail-load|' + e.errorCode + ' ' + e.errorDescription + ' ' + e.validatedURL));
+  wv.addEventListener('console-message', (e) => { const m = (e.message || ''); if (!/Security Warning/i.test(m)) console.log('EV|guest|' + m); });
+  wv.addEventListener('dom-ready', () => console.log('EV|dom-ready|'));
+  wv.addEventListener('did-finish-load', () => {
+    console.log('EV|did-finish-load|' + wv.getURL());
+    setTimeout(async () => {
+      const probe = `JSON.stringify({
+        title: document.getElementById('nb-title') ? document.getElementById('nb-title').textContent : 'NO#nb-title',
+        nbAPI: typeof window.nbAPI,
+        notebooks: document.querySelectorAll('#nb-notebooks .nb-list-item').length,
+        titleText: (document.getElementById('nb-title')||{}).textContent || '',
+        studio: document.querySelectorAll('#nb-studio .nb-studio-card').length,
+        sources: document.querySelectorAll('#nb-sources .nb-source').length,
+        chatEmpty: !!document.querySelector('.nb-chat-empty'),
+      })`;
+      try { console.log('EV|dom|' + await wv.executeJavaScript(probe)); }
+      catch (err) { console.log('EV|jsprobe|' + err); }
+      console.log('EV|DONE|');
+    }, 2500);
+  });
+</script>
+</body></html>

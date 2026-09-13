@@ -1,0 +1,284 @@
+/* miownspace — Speed Dial new-tab page.
+ * Layout mirrors the Opera reference: aurora field, centred search capsule,
+ * 6-column grid of rounded white tiles with labels beneath.
+ * ZERO third-party requests — logos are emoji glyphs or styled wordmarks,
+ * never remote favicons (same rule as web/). */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --tile-bg: #ffffff;
+  --tile-radius: 20px;
+  --label: #ffffff;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Ubuntu, sans-serif;
+}
+
+html, body {
+  height: 100%;
+  font-family: var(--font);
+  overflow: hidden;
+}
+
+body {
+  background: #0a1030;
+  color: var(--label);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------------- aurora field ---------------- */
+
+.aurora {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(155deg, #0a1030 0%, #10405f 40%, #16576b 100%);
+  z-index: 0;
+}
+
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.9;
+  mix-blend-mode: screen;
+  will-change: transform;
+}
+
+/* deep blue, upper left */
+.b1 {
+  width: 46vw; height: 46vw; left: -8vw; top: -12vw;
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.95) 0%, rgba(37, 99, 235, 0) 70%);
+  animation: drift1 34s ease-in-out infinite alternate;
+}
+/* teal, centre */
+.b2 {
+  width: 52vw; height: 52vw; left: 22vw; top: 6vh;
+  background: radial-gradient(circle, rgba(20, 184, 166, 0.85) 0%, rgba(20, 184, 166, 0) 70%);
+  animation: drift2 41s ease-in-out infinite alternate;
+}
+/* warm peach, right — the reference's signature smear. Kept well on-screen:
+   pushed off the edge it washes out and the field reads flat blue. */
+.b3 {
+  width: 52vw; height: 52vw; right: -2vw; top: 0vh;
+  background: radial-gradient(circle, rgba(253, 160, 133, 0.95) 0%, rgba(253, 160, 133, 0) 70%);
+  animation: drift3 29s ease-in-out infinite alternate;
+}
+/* amber, lower right */
+.b4 {
+  width: 46vw; height: 46vw; right: 6vw; bottom: -8vh;
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.8) 0%, rgba(245, 158, 11, 0) 70%);
+  animation: drift4 37s ease-in-out infinite alternate;
+}
+
+@keyframes drift1 { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(4vw, 3vh, 0) scale(1.12); } }
+@keyframes drift2 { from { transform: translate3d(0, 0, 0) scale(1.05); } to { transform: translate3d(-5vw, 4vh, 0) scale(1); } }
+@keyframes drift3 { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(-4vw, 5vh, 0) scale(1.1); } }
+@keyframes drift4 { from { transform: translate3d(0, 0, 0) scale(1.08); } to { transform: translate3d(3vw, -4vh, 0) scale(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .blob { animation: none; }
+}
+
+/* ---------------- layout ---------------- */
+
+.dial-wrap {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 7vh 4vw 6vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;            /* the new-tab page shows no scrollbar */
+}
+
+.dial-wrap::-webkit-scrollbar { width: 0; height: 0; }
+
+/* ---------------- search capsule ---------------- */
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(900px, 56vw);
+  height: 58px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.30), 0 1px 0 rgba(255, 255, 255, 0.6) inset;
+  flex: 0 0 auto;
+}
+
+.search-lead {
+  width: 34px; height: 34px;
+  flex: 0 0 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(139, 92, 246, 0.12);
+  color: #7c5cf6;
+}
+.search-lead svg { width: 18px; height: 18px; }
+
+#searchInput {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-family: var(--font);
+  font-size: 17px;
+  color: #1f2937;
+}
+#searchInput::placeholder { color: #8b93a3; }
+
+.search-go {
+  flex: 0 0 auto;
+  width: 36px; height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #6b7280;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.15s, color 0.15s;
+}
+.search-go svg { width: 20px; height: 20px; }
+.search-go:hover { background: rgba(0, 0, 0, 0.06); color: #111827; }
+
+/* ---------------- dial grid ---------------- */
+
+.dial {
+  position: relative;
+  width: 100%;
+  max-width: min(1420px, 90vw);
+  margin-top: 7vh;
+  flex: 0 0 auto;
+}
+
+.dial-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 34px 30px;
+}
+
+@media (max-width: 1180px) { .dial-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 820px)  { .dial-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+.cell { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+
+.tile {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border: 0;
+  padding: 0;
+  border-radius: var(--tile-radius);
+  background: var(--tile-bg);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-family: var(--font);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.tile:hover { transform: translateY(-3px); box-shadow: 0 18px 34px rgba(0, 0, 0, 0.34); }
+.tile:focus-visible { outline: 3px solid rgba(255, 255, 255, 0.85); outline-offset: 3px; }
+
+/* local app tiles sit on glass so they read as "yours", not web shortcuts */
+.tile.app { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(6px); }
+
+.tile-glyph { font-size: clamp(28px, 3.6vw, 52px); line-height: 1; }
+
+.tile-mark {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-size: clamp(15px, 1.6vw, 26px);
+  padding: 0 8px;
+  text-align: center;
+  word-break: break-word;
+}
+
+/* status dot for local apps (only shown when the registry answers) */
+.tile-dot {
+  position: absolute;
+  top: 10px; right: 10px;
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: #cbd5e1;
+}
+.tile-dot.up { background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22); }
+
+.dial-label {
+  margin-top: 12px;
+  width: 100%;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--label);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* add tile */
+.tile.add {
+  background: rgba(255, 255, 255, 0.16);
+  border: 2px dashed rgba(255, 255, 255, 0.55);
+  box-shadow: none;
+  color: #fff;
+  font-size: 40px;
+  font-weight: 300;
+}
+.tile.add:hover { background: rgba(255, 255, 255, 0.26); }
+
+/* edit affordance */
+.dial-edit {
+  position: absolute;
+  top: -46px; right: 0;
+  width: 34px; height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.15s;
+}
+.dial-edit svg { width: 17px; height: 17px; }
+.dial-edit:hover { background: rgba(255, 255, 255, 0.32); }
+body.editing .dial-edit { background: #fff; color: #111827; }
+
+/* remove button, only in edit mode */
+.tile-remove {
+  position: absolute;
+  top: 6px; left: 6px;
+  width: 24px; height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: #ef4444;
+  color: #fff;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  display: none;
+  place-items: center;
+}
+body.editing .tile-remove { display: grid; }
+body.editing .tile { cursor: default; }
+body.editing .tile:hover { transform: none; }
+
+.dial-hint {
+  margin-top: 26px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.72);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  min-height: 18px;
+  flex: 0 0 auto;
+}

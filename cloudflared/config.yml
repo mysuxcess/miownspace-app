@@ -1,0 +1,74 @@
+# Cloudflare Tunnel — miownspace local apps
+#
+# Purpose: reach BEEHIVE (3001) and the Trust record (4390) from outside your
+# network WITHOUT ever exposing your home IP, because a tunnel makes only
+# OUTBOUND connections. Nothing listens for inbound traffic; no port is opened;
+# no A record ever contains your address.
+#
+# This replaces the retired localtunnel approach. It is also one process instead
+# of a watcher spawning npx/localtunnel children — the churn that your own
+# RELEASE_NOTES.md records as leaking 85 orphaned processes.
+#
+# BEFORE THIS WORKS:
+#   1. miownspace.com must be active in this Cloudflare account.
+#   2. Create the tunnel:      cloudflared tunnel create miownspace
+#   3. Put its real UUID below (and in credentials-file).
+#   4. CREATE THE ACCESS APPLICATIONS FIRST for both hostnames below, then route
+#      DNS. Routing DNS first leaves a window where the service is unprotected.
+#
+# Run:      cloudflared tunnel run miownspace
+# Verify:   node verify-tunnel.mjs
+#
+# NEVER ADD PORT 3080 TO THIS FILE. That is the DeepSeek Harness — an agent with
+# shell access to this machine. An auth mistake there is remote code execution.
+# Never add LAN addresses (192.168.x.x): one tunnel is not a doorway to the network.
+
+# REAL values — the tunnel already exists (created 2026-08-13) and is RUNNING.
+# Verified with `cloudflared tunnel list`:
+#   ID 5fe216f5-fe09-4d51-b342-aed8249d37ab   NAME beehive   2026-08-13T20:00:21Z
+# `cert.pem` for this zone is already in %USERPROFILE%\.cloudflared\, so
+# `cloudflared tunnel route dns` works without a browser login.
+tunnel: 5fe216f5-fe09-4d51-b342-aed8249d37ab
+credentials-file: C:/Users/Administrator/.cloudflared/5fe216f5-fe09-4d51-b342-aed8249d37ab.json
+
+ingress:
+  # ---------------------------------------------------------------------------
+  # DO NOT DELETE THIS ENTRY. It is the LIVE deployment that is currently
+  # serving BEEHIVE on the public internet. It appeared only in the GLOBAL
+  # config (%USERPROFILE%\.cloudflared\config.yml); if you run the tunnel from
+  # THIS file without it, beehive-productions.com goes dark.
+  #
+  # WARNING: this hostname has NO Access application in front of it. /api/status
+  # is unauthenticated and returns live equity, balance, broker and the local
+  # MT4 folder path. Add a Cloudflare Access app for it (see TUNNEL-SETUP.md,
+  # step 4) or retire it in favour of ops.miownspace.com.
+  # ---------------------------------------------------------------------------
+  - hostname: beehive-productions.com
+    service: http://127.0.0.1:3001
+    originRequest:
+      connectTimeout: 10s
+
+  # ---------------------------------------------------------------------------
+  # The miownspace hostnames below are NOT ROUTED YET — there is no DNS record,
+  # deliberately, because of the one rule: create the Access application BEFORE
+  # routing DNS. `cloudflared tunnel route dns` must not be run for these two
+  # names until both Access apps exist, or BEEHIVE and the Trust record are
+  # briefly open to anyone who guesses the hostname.
+  # ---------------------------------------------------------------------------
+  # BEEHIVE — trading platform (localhost only, as designed)
+  - hostname: ops.miownspace.com
+    service: http://127.0.0.1:3001
+    originRequest:
+      connectTimeout: 10s
+      # If the Express app ever rejects the forwarded Host header, uncomment:
+      # httpHostHeader: 127.0.0.1:3001
+
+  # Sandivitor Trust — trustee record + Talita
+  - hostname: trust.miownspace.com
+    service: http://127.0.0.1:4390
+    originRequest:
+      connectTimeout: 10s
+
+  # Required catch-all. Anything not named above is refused at the edge, so a
+  # typo in a hostname fails closed instead of reaching some other local port.
+  - service: http_status:404

@@ -1,0 +1,18 @@
+/*
+  Cloudflare Pages headers for miownspace.com
+  Deployed as-is: Pages reads this file automatically, no server needed.
+
+  Note the deliberate omissions: no 'unsafe-inline' anywhere. That is why
+  shell.js and shell.css are separate files and why index.html contains no
+  style="..." attributes — inlining either would force us to weaken the policy.
+*/
+
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: geolocation=(), camera=(), microphone=(), payment=(), usb=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin

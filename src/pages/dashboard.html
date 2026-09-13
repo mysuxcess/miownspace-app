@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>miownspace</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <div class="sanctuary-container">
+    <!-- Header Brand -->
+    <header class="sanctuary-header">
+      <div class="logo-wrap">
+        <div class="sanctuary-badge-glow">
+          <svg class="sanctuary-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M12 8v4"/>
+            <path d="M12 16h.01"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">miownspace</h1>
+          <p class="brand-subtitle">Private Web Sanctuary • Zero Logs • mispace4frends</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="clock-badge" id="liveClock">00:00:00</div>
+      </div>
+    </header>
+
+    <!-- Sanctuary Navigation Tabs -->
+    <nav class="space-nav-bar">
+      <button class="nav-tab-btn active" data-tab="sanctuary-home">
+        <span>🌐</span> Sanctuary
+      </button>
+      <button class="nav-tab-btn" data-tab="mispace4frends-section">
+        <span>👥</span> mispace4frends
+        <span class="badge-count" id="friendsBadgeCount">0</span>
+      </button>
+      <button class="nav-tab-btn" data-tab="sanctuary-memo">
+        <span>📝</span> Scratchpad
+      </button>
+      <button class="nav-tab-btn" data-tab="mother-terminal">
+        <span>🛡️</span> Mother Terminal
+        <span class="badge-count" id="mtBadgeCount">0</span>
+      </button>
+    </nav>
+
+    <!-- ==================== TAB 1: SANCTUARY HOME ==================== -->
+    <div class="tab-pane active" id="pane-sanctuary-home">
+      <!-- Search Section -->
+      <section class="search-section">
+        <div class="search-engine-selector">
+          <button class="engine-pill active" data-engine="duckduckgo">
+            <span class="engine-dot"></span> DuckDuckGo
+          </button>
+          <button class="engine-pill" data-engine="brave">
+            <span class="engine-dot"></span> Brave Search
+          </button>
+          <button class="engine-pill" data-engine="startpage">
+            <span class="engine-dot"></span> Startpage
+          </button>
+          <button class="engine-pill" data-engine="searxng">
+            <span class="engine-dot"></span> SearXNG
+          </button>
+        </div>
+
+        <form id="searchForm" class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input 
+            type="text" 
+            id="searchInput" 
+            placeholder="Search the web privately or enter an address..." 
+            autocomplete="off" 
+            spellcheck="false" 
+            autofocus
+          />
+          <button type="submit" class="search-submit-btn">Search</button>
+        </form>
+      </section>
+
+      <!-- Security & Privacy Status Grid -->
+      <section class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon-wrap emerald">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value" id="blockedCounter">0</span>
+            <span class="stat-label">Trackers & Ads Blocked</span>
+          </div>
+          <span class="status-pill active-pill">Active Shield</span>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon-wrap violet">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+              <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+              <line x1="6" y1="6" x2="6.01" y2="6"></line>
+              <line x1="6" y1="18" x2="6.01" y2="18"></line>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value">Ephemeral</span>
+            <span class="stat-label">RAM Session Storage</span>
+          </div>
+          <span class="status-pill active-pill">Zero Disk Write</span>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon-wrap cyan">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value">AES-256</span>
+            <span class="stat-label">Encrypted Private Vault</span>
+          </div>
+          <span class="status-pill secure-pill">Hardware Grade</span>
+        </div>
+      </section>
+
+      <!-- Quick Dials & Private Bookmarks -->
+      <section class="dials-section">
+        <div class="section-header">
+          <h2 class="section-title">Private Sanctuary Dials</h2>
+          <button id="addDialBtn" class="action-btn-small">+ Add Shortcut</button>
+        </div>
+
+        <div class="dials-grid" id="dialsGrid">
+          <a href="https://duckduckgo.com" class="dial-item">
+            <div class="dial-icon-box ddg">🦆</div>
+            <span class="dial-title">DuckDuckGo</span>
+          </a>
+          <a href="https://search.brave.com" class="dial-item">
+            <div class="dial-icon-box brave">🦁</div>
+            <span class="dial-title">Brave Search</span>
+          </a>
+          <a href="https://en.wikipedia.org" class="dial-item">
+            <div class="dial-icon-box wiki">📖</div>
+            <span class="dial-title">Wikipedia</span>
+          </a>
+          <a href="https://proton.me" class="dial-item">
+            <div class="dial-icon-box proton">🛡️</div>
+            <span class="dial-title">Proton Mail</span>
+          </a>
+          <a href="https://signal.org" class="dial-item">
+            <div class="dial-icon-box signal">💬</div>
+            <span class="dial-title">Signal</span>
+          </a>
+          <a href="https://eff.org" class="dial-item">
+            <div class="dial-icon-box eff">⚖️</div>
+            <span class="dial-title">EFF Rights</span>
+          </a>
+          <a href="https://privacyguides.org" class="dial-item">
+            <div class="dial-icon-box privacy">🔒</div>
+            <span class="dial-title">Privacy Guides</span>
+          </a>
+          <a href="https://torproject.org" class="dial-item">
+            <div class="dial-icon-box tor">🧅</div>
+            <span class="dial-title">Tor Project</span>
+          </a>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== TAB 2: MISPACE4FRENDS ==================== -->
+    <div class="tab-pane hidden" id="pane-mispace4frends-section">
+      <section class="friends-hero-card">
+        <div class="friends-hero-content">
+          <div class="friends-badge">
+            <span class="friends-icon">👥</span>
+            <h2>mispace4frends</h2>
+          </div>
+          <p class="friends-subtitle">Invite your circle into your private sanctuary. Share encrypted links, host tracker-free private rooms, and keep your friends list strictly confidential.</p>
+        </div>
+        <div class="friends-hero-actions">
+          <button id="btnCreatePeerRoom" class="hero-action-btn primary">
+            <span>⚡</span> Create Private Peer Room
+          </button>
+          <button id="btnOpenAddFriendModal" class="hero-action-btn secondary">
+            <span>+</span> Add to Friends Roster
+          </button>
+        </div>
+      </section>
+
+      <!-- Inviter Profile & Social Sharing Tool -->
+      <section class="social-invite-grid">
+        <!-- Profile Customizer Card -->
+        <div class="profile-card">
+          <div class="card-header-row">
+            <div class="card-title-group">
+              <span class="card-tag">MY INVITER IDENTITY</span>
+              <h3>My Name & Photo</h3>
+            </div>
+          </div>
+          <div class="profile-body">
+            <div class="profile-avatar-wrap">
+              <img id="userPhotoPreview" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 24 24' fill='none' stroke='%238b5cf6' stroke-width='1.5'><circle cx='12' cy='8' r='4'/><path d='M20 21a8 8 0 1 0-16 0'/></svg>" alt="My Profile">
+              <label for="profilePicInput" class="avatar-upload-badge" title="Upload your photo">📷</label>
+              <input type="file" id="profilePicInput" accept="image/*" style="display:none">
+            </div>
+            <div class="profile-inputs">
+              <label>Your Display Name</label>
+              <input type="text" id="userNameInput" placeholder="e.g. Alex Rivera" value="My Space Host">
+              <span class="profile-hint">Friends will see your photo and name so they know it's you.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sanctuary VIP Pass / Invitation Card -->
+        <div class="vip-invite-card">
+          <div class="card-header-row">
+            <div class="card-title-group">
+              <span class="card-tag">SANCTUARY VIP PASS</span>
+              <h3>Personalized Invite Preview</h3>
+            </div>
+            <span class="privacy-note-pill">🔒 Encrypted Invite</span>
+          </div>
+
+          <div class="vip-pass-preview">
+            <div class="vip-pass-left">
+              <img id="vipPassAvatar" class="vip-pass-avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='50' height='50' viewBox='0 0 24 24' fill='none' stroke='%238b5cf6' stroke-width='1.5'><circle cx='12' cy='8' r='4'/><path d='M20 21a8 8 0 1 0-16 0'/></svg>" alt="Avatar">
+            </div>
+            <div class="vip-pass-right">
+              <div class="vip-pass-name" id="vipPassName">My Space Host</div>
+              <div class="vip-pass-text">"Hey! Join me in my private browser sanctuary on <strong>miownspace</strong>. Zero trackers, no telemetry, private peer rooms."</div>
+              <div class="vip-pass-token" id="vipPassToken">Invite Code: space-alpha77</div>
+            </div>
+          </div>
+
+          <!-- 1-Click Social Sharing Buttons (WhatsApp & Facebook) -->
+          <div class="social-share-row">
+            <button id="btnShareWhatsApp" class="social-btn whatsapp-btn" title="Send personalized invitation on WhatsApp">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.664-.698c.97.549 1.83.842 2.8.843h.005c3.182 0 5.769-2.587 5.77-5.766.001-3.181-2.586-5.77-5.779-5.77zm3.385 8.163c-.145.411-.747.781-1.042.827-.27.042-.619.064-1.954-.486-1.583-.651-2.6-2.259-2.679-2.364-.077-.104-.645-.859-.645-1.637 0-.778.406-1.161.55-1.319.145-.158.318-.198.423-.198.106 0 .212.002.304.007.097.005.228-.037.356.27.132.318.45 1.099.49 1.178.039.08.066.172.013.277-.053.106-.079.172-.158.264-.08.093-.167.207-.238.278-.08.08-.163.167-.07.327.093.159.412.68 0.885 1.101.609.544 1.123.712 1.282.791.159.08.252.066.345-.039.093-.106.397-.463.503-.622.106-.159.212-.132.357-.08.146.053.927.437 1.086.516.159.08.265.119.304.185.04.066.04.384-.105.795zM12 2C6.477 2 2 6.477 2 12c0 1.891.524 3.662 1.435 5.176L2.05 22l4.98-1.306A9.957 9.957 0 0 0 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2z"/>
+              </svg>
+              <span>Share to WhatsApp</span>
+            </button>
+
+            <button id="btnShareFacebook" class="social-btn facebook-btn" title="Share personalized invitation on Facebook">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+              </svg>
+              <span>Share to Facebook</span>
+            </button>
+
+            <button id="btnCopyInviteMsg" class="social-btn copy-msg-btn" title="Copy full message for Telegram, Signal, or SMS">
+              <span>📋</span>
+              <span>Copy Message</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Friends Roster Grid -->
+      <section class="friends-roster-section">
+        <div class="section-header">
+          <h2 class="section-title">Friends Roster</h2>
+          <span class="section-meta" id="friendsRosterCount">0 Friends in Space</span>
+        </div>
+
+        <div class="friends-grid" id="friendsGrid">
+          <!-- Dynamically populated friends cards -->
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== TAB 4: SCRATCHPAD ==================== -->
+    <div class="tab-pane hidden" id="pane-sanctuary-memo">
+      <section class="memo-section">
+        <div class="memo-card">
+          <div class="memo-header">
+            <div class="memo-title-group">
+              <svg class="memo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+              </svg>
+              <h3>Private Sanctuary Scratchpad</h3>
+            </div>
+            <div class="memo-actions">
+              <span class="memo-status" id="scratchStatus">Saved in RAM</span>
+              <button id="clearScratchBtn" class="clear-btn">Clear</button>
+            </div>
+          </div>
+          <textarea id="scratchpad" placeholder="Jot temporary notes, codes, project ideas, or private links here... (Zero disk footprint)"></textarea>
+        </div>
+      </section>
+    </div>
+
+    <!-- Footer Security Notice -->
+    <footer class="sanctuary-footer">
+      <span>miownspace v1.1.0</span>
+      <span>•</span>
+      <span>mispace4frends Active</span>
+      <span>•</span>
+      <span>Emergency Panic Key: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>W</kbd></span>
+    </footer>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Add Friend Modal -->
+  <div class="modal-backdrop" id="addFriendModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">
+          <span>👥</span>
+          <h3>Add Friend to mispace4frends</h3>
+        </div>
+        <button class="modal-close-btn" id="btnCloseFriendModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Friend Name / Nickname</label>
+          <input type="text" id="friendNameInput" placeholder="e.g. Alex, Maya, Neo" required>
+        </div>
+        <div class="form-group">
+          <label>Avatar Emoji</label>
+          <div class="emoji-picker-row">
+            <span class="emoji-opt selected" data-emoji="🦊">🦊</span>
+            <span class="emoji-opt" data-emoji="🚀">🚀</span>
+            <span class="emoji-opt" data-emoji="⚡">⚡</span>
+            <span class="emoji-opt" data-emoji="👾">👾</span>
+            <span class="emoji-opt" data-emoji="🛡️">🛡️</span>
+            <span class="emoji-opt" data-emoji="🐱">🐱</span>
+            <span class="emoji-opt" data-emoji="🎨">🎨</span>
+            <span class="emoji-opt" data-emoji="💻">💻</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Contact Note / Peer Handle (Optional)</label>
+          <input type="text" id="friendHandleInput" placeholder="e.g. Signal @alex, Matrix, or note">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="secondary-btn" id="btnCancelAddFriend">Cancel</button>
+        <button class="primary-btn" id="btnSaveFriend">Save Friend</button>
+      </div>
+    </div>
+  </div>
+
+    <!-- ==================== TAB 5: MOTHER TERMINAL ==================== -->
+    <div class="tab-pane hidden" id="pane-mother-terminal">
+      <section class="mt-section">
+        <div class="section-header">
+          <h2 class="section-title">Mother Terminal</h2>
+          <span class="section-meta" id="mtStatus">checking…</span>
+        </div>
+        <p class="mt-intro">
+          Every app this browser launches, with its live state. Start, stop or restart any of them.
+          These are processes on your own machine — nothing here goes to the network.
+        </p>
+        <div class="mt-toolbar">
+          <button class="action-btn-small" id="mtRefresh" type="button">Refresh</button>
+          <span class="mt-hint">Auto-refreshes while this tab is open</span>
+        </div>
+        <div class="mt-rows" id="mtRows">
+          <p class="mt-note">Loading…</p>
+        </div>
+      </section>
+    </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toastNotification">Action complete!</div>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>
